@@ -113,9 +113,3 @@ Hata bildirimi ve öneriler için GitHub'daki [Issues](https://github.com/kaan-g
 ## Lisans
 
 MIT, bkz. [LICENSE](LICENSE). Üçüncü taraf lisansları: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Teşekkür
-
-- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT): konuşma tanıma. Uygulamanın içindeki `whisper-server` bundan derlenir.
-- [TapWisper](https://github.com/zeyadelosherey/tapwisper-desktop) (MIT, © 2025 TapWisper): kısayol dinleme ve yapıştırma yöntemi ile karışık konuşma örnek cümlesi buradan uyarlandı.
-- [OpenAI Whisper](https://github.com/openai/whisper) modelleri (MIT). Uygulama bunların ggml biçimini Hugging Face'teki [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) deposundan indirir.
