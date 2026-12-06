@@ -1,0 +1,446 @@
+<!doctype html>
+<!--
+  PRODUCT NAME (working name, not final)
+  The name "Fisli" appears ONLY in this file, always as the bare token Fisli.
+  It never carries a Turkish case suffix after an apostrophe, so a rename
+  needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css and main.js contain no product name.
+
+  To rename, replace the token in this one file, e.g. on macOS:
+    sed -i '' 's/Fisli/YeniAd/g' index.html
+  then rewrite or delete the single element marked data-name-origin
+  (the footer line that explains where the name comes from).
+
+  LANGUAGE
+  All visible copy (including the demo sentences in the #demo-copy JSON block)
+  lives in this file. For an English version, copy this file to en/index.html,
+  translate it, and point both files at the same styles.css and main.js.
+
+  PLACEHOLDER LINKS
+  Every link that is not live yet has href="#" and a data-placeholder attribute
+  (download, github). Search for data-placeholder before launch.
+-->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fisli · Mac için çevrim dışı dikte</title>
+  <meta name="description" content="Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte. Kısayola basılı tut, konuş, bırak; söylediğin imlecin olduğu yere yazılsın. Ücretsiz ve açık kaynak.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F6F3EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Fisli">
+  <meta property="og:title" content="Fisli · Nasıl konuşuyorsan öyle yazılsın">
+  <meta property="og:description" content="Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte. Ücretsiz ve açık kaynak.">
+  <!-- TODO(launch): add og:url and og:image (1200×630 PNG) once the domain exists -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Fisli · Nasıl konuşuyorsan öyle yazılsın">
+  <meta name="twitter:description" content="Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte.">
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Inter:wght@400..700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <header class="site-header" data-header>
+    <nav class="nav container" aria-label="Ana menü">
+      <a class="brand" href="#top">
+        <img src="assets/icon.svg" alt="" width="28" height="28">
+        <span>Fisli</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#nasil">Nasıl çalışıyor</a></li>
+        <li><a href="#neden">Neden</a></li>
+        <li><a href="#rakamlar">Rakamlar</a></li>
+        <li><a href="#sss">SSS</a></li>
+      </ul>
+      <div class="nav-actions">
+        <!-- TODO(link): GitHub repo URL is not live yet -->
+        <a class="icon-link" href="#" data-placeholder="github" aria-label="GitHub deposu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        </a>
+        <!-- TODO(link): download URL is not live yet -->
+        <a class="btn btn-primary btn-small" href="#" data-placeholder="download">İndir</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1. Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="container hero-copy">
+        <p class="eyebrow">Plaza Türkçesi için dikte</p>
+        <h1 id="hero-title">Nasıl konuşuyorsan <span class="accent-word">öyle</span> yazılsın.</h1>
+        <p class="lede">Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te dikte. “Meeting” meeting diye, “toplantı” toplantı diye yazılıyor. İnternet gerekmiyor, ses Mac’inden hiç çıkmıyor.</p>
+        <div class="cta-row">
+          <!-- TODO(link): download URL is not live yet -->
+          <a class="btn btn-primary" href="#" data-placeholder="download">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Mac için indir
+          </a>
+          <!-- TODO(link): GitHub repo URL is not live yet -->
+          <a class="btn btn-secondary" href="#" data-placeholder="github">GitHub’da gör</a>
+        </div>
+        <p class="fine"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
+      </div>
+
+      <!-- 2. Animated demo (pure CSS/JS). Without JS, or with reduced motion, it shows a still frame. -->
+      <figure class="demo container" data-demo data-state="static">
+        <div class="demo-stage">
+          <svg class="wave" data-wave aria-hidden="true" focusable="false"></svg>
+          <div class="screen" aria-hidden="true">
+            <div class="menubar">
+              <div class="menubar-left">
+                <span class="mb-mark"></span>
+                <b>Mesajlar</b>
+                <span class="mb-item">Dosya</span>
+                <span class="mb-item">Düzen</span>
+                <span class="mb-item">Görünüm</span>
+              </div>
+              <div class="menubar-right">
+                <span class="mb-app" title="Menü çubuğundaki simge">
+                  <svg viewBox="0 0 16 16" width="15" height="15"><g fill="currentColor"><rect x="1.5" y="6.5" width="2" height="3" rx="1"/><rect x="4.75" y="4" width="2" height="8" rx="1"/><rect x="8" y="2" width="2" height="12" rx="1"/><rect x="11.25" y="5" width="2" height="6" rx="1"/></g></svg>
+                </span>
+                <span class="mb-clock">09:41</span>
+              </div>
+            </div>
+
+            <div class="window">
+              <div class="titlebar">
+                <span class="lights"><i></i><i></i><i></i></span>
+                <span class="win-title"># ürün-ekibi</span>
+              </div>
+              <div class="thread" data-demo-thread>
+                <span class="avatar" data-demo-avatar>E</span>
+                <div class="msg-body">
+                  <span class="msg-author" data-demo-author>Ece</span>
+                  <p class="msg-text" data-demo-context>PR hazır, bakabilir misin?</p>
+                </div>
+              </div>
+              <div class="composer">
+                <p class="field" data-demo-field><span data-demo-output>Tamam, meeting'den sonra PR'ı review edip merge'lerim.</span><span class="caret"></span><span class="placeholder">Mesaj yaz</span></p>
+              </div>
+            </div>
+
+            <div class="pill-slot">
+              <div class="pill" data-demo-pill>
+                <span class="pill-bars" data-demo-bars>
+                  <i style="--peak:.3"></i><i style="--peak:.55"></i><i style="--peak:.8"></i><i style="--peak:.5"></i><i style="--peak:.95"></i><i style="--peak:.7"></i><i style="--peak:1"></i><i style="--peak:.6"></i><i style="--peak:.8"></i><i style="--peak:.42"></i><i style="--peak:.25"></i>
+                </span>
+                <span class="pill-dots"><i></i><i></i><i></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-bar">
+          <span class="keys" aria-hidden="true"><kbd data-demo-key><span class="kbd-sym">⌃</span> control</kbd><kbd data-demo-key><span class="kbd-sym">⌥</span> option</kbd></span>
+          <span class="demo-status" data-demo-status aria-hidden="true"><span class="status-dot"></span><span data-demo-status-text>Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır.</span></span>
+          <button class="demo-toggle" type="button" data-demo-toggle hidden>
+            <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z" fill="currentColor"/></svg>
+            <span data-demo-toggle-text>Duraklat</span>
+          </button>
+        </div>
+
+        <figcaption class="visually-hidden">
+          Canlandırma: Bir mesajlaşma penceresinde imleç mesaj kutusunda bekliyor. Control ve Option tuşlarına basılı tutulunca ekranın altında ses çubuklarıyla küçük bir gösterge beliriyor. Tuşlar bırakılınca konuşma yazıya dökülüyor ve “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesi mesaj kutusuna yazılıyor.
+        </figcaption>
+
+        <!-- Demo copy. Translate here for other languages; main.js only reads it. -->
+        <script type="application/json" id="demo-copy">
+          {
+            "status": {
+              "idle": "İmleç mesaj kutusunda.",
+              "listening": "Control + Option basılı: dinliyor",
+              "thinking": "Bırakıldı: yazıya dökülüyor",
+              "done": "Yazıldı. Ses Mac’ten çıkmadı.",
+              "still": "Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır."
+            },
+            "pause": "Duraklat",
+            "play": "Oynat",
+            "pauseLabel": "Canlandırmayı duraklat",
+            "playLabel": "Canlandırmayı oynat",
+            "examples": [
+              { "author": "Ece", "context": "PR hazır, bakabilir misin?", "text": "Tamam, meeting'den sonra PR'ı review edip merge'lerim." },
+              { "author": "Mert", "context": "Bugün prod’a çıkıyor muyuz?", "text": "Bence deploy'u yarına bırakalım, staging'de hâlâ bir bug var." },
+              { "author": "Ece", "context": "Build yine fail etti.", "text": "Vercel loglarına bakıp Slack'e yazıyorum, sonra Cursor'la debug ederiz." }
+            ]
+          }
+        </script>
+      </figure>
+    </section>
+
+    <!-- 3. How it works -->
+    <section class="section" id="nasil" aria-labelledby="nasil-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Nasıl çalışıyor</p>
+          <h2 id="nasil-title">Basılı tut, konuş, bırak.</h2>
+          <p class="section-lede">Fisli menü çubuğunda uyuyor, işin düşünce tek kısayolla uyanıyor. E-posta, mesajlaşma, editör ya da terminal: hangi uygulamadaysan imlecin olduğu yere yazıyor.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-keys"><kbd><span class="kbd-sym">⌃</span> control</kbd><kbd><span class="kbd-sym">⌥</span> option</kbd></span>
+            </div>
+            <p class="step-num" aria-hidden="true">1</p>
+            <h3>Kısayola basılı tut</h3>
+            <p>Varsayılan kısayol Control + Option. İstersen sağ ⌘, sağ ⌥ ya da fn yapabilirsin. Ekranın altında küçük bir gösterge belirir.</p>
+          </li>
+          <li class="step reveal">
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-pill"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <p class="step-num" aria-hidden="true">2</p>
+            <h3>Konuş</h3>
+            <p>Cümleyi kafanda nasıl kuruyorsan öyle söyle: Türkçe, İngilizce ya da ikisi karışık. Çevirmeye uğraşma.</p>
+          </li>
+          <li class="step reveal">
+            <div class="step-visual" aria-hidden="true">
+              <span class="mini-field">…edip merge'lerim.<span class="caret"></span></span>
+            </div>
+            <p class="step-num" aria-hidden="true">3</p>
+            <h3>Bırak</h3>
+            <p>Tuşları bırakınca konuşman yazıya dökülür ve imlecin olduğu yere yazılır. Hangi uygulamada olduğun fark etmez.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. Why it's different -->
+    <section class="section section-tint" id="neden" aria-labelledby="neden-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Neden</p>
+          <h2 id="neden-title">Plaza Türkçesi için yapıldı.</h2>
+          <p class="section-lede">Ofiste nasıl konuşulduğunu biliyorsun. Fisli o cümleleri bozmadan yazmak için var.</p>
+        </header>
+
+        <div class="bento">
+          <article class="card card-mix reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 7h7M7.5 7v10M13 17l3.5-10L20 17m-6-3h5" /></svg>
+            </div>
+            <h3>İngilizce, İngilizce kalıyor</h3>
+            <p>Türkçe kelimeler Türkçe, İngilizce kelimeler İngilizce yazılıyor. Hiçbir şey çevrilmiyor; PR, “çekme isteği” olmuyor.</p>
+            <p class="mix">Tamam, <mark>meeting</mark>’den sonra <mark>PR</mark>’ı <mark>review</mark> edip <mark>merge</mark>’lerim.</p>
+            <p class="mix-legend"><span class="mix-swatch" aria-hidden="true"></span>İşaretli kelimeler İngilizce kaldı, gerisi Türkçe.</p>
+          </article>
+
+          <article class="card card-offline reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M2 19h20M8 10.5v1M10.7 9v4M13.3 8v6M16 10v2"/></svg>
+            </div>
+            <h3>İnternet gerekmiyor</h3>
+            <p>Konuşmayı Mac’inin kendisi yazıya döküyor: OpenAI’ın Whisper large-v3 modeli, whisper.cpp ile Apple Silicon GPU’sunda çalışıyor. Ses bilgisayarından hiç çıkmıyor.</p>
+            <ul class="nots">
+              <li>Hesap yok</li>
+              <li>Abonelik yok</li>
+              <li>API anahtarı yok</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/></svg>
+            </div>
+            <h3>Kendi sözlüğün</h3>
+            <p>Sık kullandığın adları ve terimleri bir kez listele. Model bunları ipucu olarak alıyor.</p>
+            <ul class="chips" aria-label="Örnek terimler">
+              <li>Slack</li>
+              <li>Vercel</li>
+              <li>Google Meet</li>
+              <li class="chip-more" aria-label="ve diğerleri">…</li>
+            </ul>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>
+            </div>
+            <h3>İşin yokken uyuyor</h3>
+            <p>Menü çubuğunda bekliyor, kısayola basana kadar ortalıkta görünmüyor. Uyurken işlemciyi kullanmıyor, bellekte de az yer tutuyor.</p>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 4.5v4M12 15.5v4M4.5 12h4M15.5 12h4M6.7 6.7l2.8 2.8M14.5 14.5l2.8 2.8M17.3 6.7l-2.8 2.8M9.5 14.5l-2.8 2.8"/></svg>
+            </div>
+            <h3>Sansür yok</h3>
+            <p>Ağzından ne çıktıysa o yazılıyor. Küfür dahil, yıldızsız.</p>
+          </article>
+
+          <article class="card card-open reveal">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></svg>
+            </div>
+            <div class="card-open-text">
+              <h3>Açık kaynak, MIT lisanslı</h3>
+              <p>Kodun tamamı açık. Okuyabilir, değiştirebilir, kendin derleyebilirsin. Konuşma tanıma tarafında whisper.cpp var.</p>
+            </div>
+            <!-- TODO(link): GitHub repo URL is not live yet -->
+            <a class="btn btn-secondary" href="#" data-placeholder="github">Koda bak</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Honest numbers -->
+    <section class="section" id="rakamlar" aria-labelledby="rakamlar-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow">Rakamlar</p>
+          <h2 id="rakamlar-title">Küçük bir test, gerçek cümleler.</h2>
+          <p class="section-lede">Projenin kurucusu 30 gerçek, karışık Türkçe-İngilizce cümleyi kendi sesiyle söyledi. M5’li bir MacBook’ta ölçtük.</p>
+        </header>
+
+        <div class="numbers reveal">
+          <figure class="meters-figure">
+            <figcaption>
+              <h3>İngilizce terimlerin doğru yazılma oranı</h3>
+              <p>Cümlelerde geçen İngilizce terimlerden İngilizce ve doğru yazılanların payı.</p>
+            </figcaption>
+            <div class="meters" data-meters>
+              <div class="meter-row">
+                <span class="meter-name">Düz Whisper turbo</span>
+                <span class="meter-track" aria-hidden="true"><span class="meter-fill" style="--v:72.6"></span></span>
+                <span class="meter-value">%72,6</span>
+              </div>
+              <div class="meter-row is-emphasis">
+                <span class="meter-name">Whisper large-v3 + kişisel sözlük</span>
+                <span class="meter-track" aria-hidden="true"><span class="meter-fill" style="--v:78.9"></span></span>
+                <span class="meter-value">%78,9</span>
+              </div>
+              <div class="meter-axis" aria-hidden="true"><span>%0</span><span>%50</span><span>%100</span></div>
+            </div>
+          </figure>
+
+          <ul class="tiles">
+            <li class="tile">
+              <span class="tile-label">Yazıya dökme süresi</span>
+              <span class="tile-value">1,9 sn</span>
+              <span class="tile-note">23 saniyelik bir cümle, tuşu bıraktıktan yaklaşık 1,9 saniye sonra yazılmış oluyor.</span>
+            </li>
+            <li class="tile">
+              <span class="tile-label">Uyurken bellek</span>
+              <span class="tile-value">75 MB</span>
+              <span class="tile-note">Menü çubuğunda beklerken yaklaşık bu kadar bellek kullanıyor.</span>
+            </li>
+            <li class="tile">
+              <span class="tile-label">Uyurken işlemci</span>
+              <span class="tile-value">%0</span>
+              <span class="tile-note">Kısayola basana kadar işlemciyi kullanmıyor.</span>
+            </li>
+          </ul>
+
+          <p class="caveat">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Bunlar kendi küçük testimizin sonuçları, bağımsız bir karşılaştırma değil: tek konuşmacı, 30 cümle, tek bir Mac. Senin sesinde ve Mac’inde sonuç farklı çıkabilir.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAQ -->
+    <section class="section section-tint" id="sss" aria-labelledby="sss-title">
+      <div class="container faq-layout">
+        <header class="section-head reveal">
+          <p class="eyebrow">SSS</p>
+          <h2 id="sss-title">Sık sorulanlar</h2>
+        </header>
+
+        <div class="faq reveal">
+          <details>
+            <summary>Gerçekten internetsiz mi çalışıyor?</summary>
+            <p>Evet. Konuşma tanıma Mac’inde çalışıyor, ses bilgisayardan çıkmıyor. İnternet yalnız ilk açılışta, konuşma modelini bir kez indirmek için gerekiyor. Hesap, abonelik ya da API anahtarı yok.</p>
+          </details>
+          <details>
+            <summary>Hangi Mac’lerde çalışıyor?</summary>
+            <p>Apple Silicon işlemcili Mac’lerde (M1 ve sonrası), macOS 14 ya da daha yeni bir sürümle. Intel işlemcili Mac’lerde çalışmıyor.</p>
+          </details>
+          <details>
+            <summary>İndirme ne kadar büyük?</summary>
+            <p>Asıl boyut konuşma modelinde. İlk açılışta bir kez iniyor ve iki seçenek var: “Doğru” 1,1 GB, “Hızlı” 0,6 GB.</p>
+          </details>
+          <details>
+            <summary>Kısayolu değiştirebilir miyim?</summary>
+            <p>Evet. Varsayılan kısayol Control + Option; sağ ⌘, sağ ⌥ ya da fn ile değiştirebilirsin.</p>
+          </details>
+          <details>
+            <summary>Windows sürümü var mı?</summary>
+            <p>Henüz yok, yakında. Şimdilik yalnız Mac’te çalışıyor.</p>
+          </details>
+          <details>
+            <summary>Küfürleri sansürlüyor mu?</summary>
+            <p>Hayır. Ne söylediysen o yazılıyor, yıldız koymadan.</p>
+          </details>
+          <details>
+            <summary>Ücretsiz mi?</summary>
+            <p>Evet. MIT lisanslı, açık kaynak bir proje. Ücret, hesap ya da abonelik yok.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing call to action -->
+    <section class="section cta" aria-labelledby="cta-title">
+      <div class="container cta-inner reveal">
+        <span class="cta-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <h2 id="cta-title">Meeting’den önce bir dene.</h2>
+        <p>Ücretsiz, açık kaynak ve internetsiz. Apple Silicon işlemcili bir Mac ve macOS 14 yeterli.</p>
+        <div class="cta-row">
+          <!-- TODO(link): download URL is not live yet -->
+          <a class="btn btn-primary" href="#" data-placeholder="download">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Mac için indir
+          </a>
+          <!-- TODO(link): GitHub repo URL is not live yet -->
+          <a class="btn btn-secondary" href="#" data-placeholder="github">GitHub’da gör</a>
+        </div>
+        <p class="fine">İlk açılışta konuşma modeli bir kez iniyor (1,1 GB ya da 0,6 GB). Windows sürümü yakında.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <img src="assets/icon.svg" alt="" width="28" height="28">
+          <span>Fisli</span>
+        </a>
+        <p>Mac için çevrim dışı dikte. Açık kaynak, MIT lisanslı.</p>
+        <!-- NAME-SPECIFIC: rewrite or delete this line if the name changes -->
+        <p class="name-origin" data-name-origin>Adı, Türkçe “fısıldamak” fiilinden geliyor.</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Teşekkürler</h2>
+        <p>Konuşma tanıma <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> üzerine kurulu. Kısayol ve yapıştırma yaklaşımı açık kaynak <a href="https://github.com/zeyadelosherey/tapwisper-desktop">TapWisper</a> projesinden uyarlandı.</p>
+      </div>
+      <div>
+        <h2 class="footer-title">Bağlantılar</h2>
+        <ul class="footer-links">
+          <!-- TODO(link): GitHub repo URL is not live yet -->
+          <li><a href="#" data-placeholder="github">GitHub</a></li>
+          <!-- TODO(link): download URL is not live yet -->
+          <li><a href="#" data-placeholder="download">Mac için indir</a></li>
+          <li><a href="https://opensource.org/license/mit">MIT lisansı</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>Fisli · Apple Silicon · macOS 14+ · Windows sürümü yakında</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# whisper-server: scripts/build-whisper-server.sh ile derlenir
+/bin/
+
+# Derleme çıktıları
+app/.build/
+app/build/
+app/.swiftpm/
+
+# macOS
+.DS_Store
+
+# Büyük modeller, ses kayıtları ve sonuçlar tr-en-bench/.gitignore içinde

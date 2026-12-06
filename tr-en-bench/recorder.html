@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TR-EN Dikte Testi</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --text: #1c1b19; --muted: #6b6862; --line: #e3e0da;
+    --accent: #d9452b; --ok: #2f7d4f; --chip: #efede8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151514; --panel: #1f1f1d; --text: #ecebe7; --muted: #9b978f; --line: #33322f;
+      --accent: #ff6a4d; --ok: #5cc28a; --chip: #2a2a27;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  .set { background: var(--chip); color: var(--muted); font-size: 13px; font-weight: 500; padding: 2px 10px; border-radius: 99px; letter-spacing: 0; }
+  .set.custom { background: var(--accent); color: #fff; }
+  .progress { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tabs { display: flex; gap: 4px; margin: 20px 0 16px; background: var(--chip); padding: 4px; border-radius: 10px; width: fit-content; }
+  .tabs button { border: 0; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 7px; font: inherit; cursor: pointer; }
+  .tabs button.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
+  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+  .sentence { font-size: 26px; line-height: 1.4; min-height: 110px; letter-spacing: -0.01em; }
+  .terms { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .terms span { background: var(--chip); color: var(--muted); font-size: 13px; padding: 2px 8px; border-radius: 99px; }
+  .controls { display: flex; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  button.nav { border: 1px solid var(--line); background: var(--panel); color: var(--text); width: 44px; height: 44px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  button.rec {
+    border: 0; background: var(--accent); color: #fff; height: 44px; padding: 0 22px; border-radius: 99px;
+    font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  button.rec .dot { width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+  button.rec.recording .dot { border-radius: 2px; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .meter { flex: 1; min-width: 120px; height: 6px; background: var(--chip); border-radius: 99px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .06s; }
+  .timer { font-variant-numeric: tabular-nums; color: var(--muted); width: 44px; text-align: right; }
+  audio { width: 100%; margin-top: 18px; }
+  .status { margin-top: 10px; font-size: 14px; color: var(--muted); min-height: 21px; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--accent); }
+  .hint { color: var(--muted); font-size: 14px; margin: 14px 2px 0; }
+  kbd { background: var(--chip); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font: 13px ui-monospace, monospace; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin-top: 22px; }
+  .list button { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 8px; padding: 6px 0; font: 13px ui-monospace, monospace; cursor: pointer; }
+  .list button.done { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+  .list button.current { outline: 2px solid var(--text); outline-offset: -1px; color: var(--text); }
+  textarea, input[type=text] {
+    width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px; margin-top: 6px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  label { display: block; margin-top: 16px; font-size: 14px; color: var(--muted); }
+  button.save { margin-top: 16px; border: 0; background: var(--text); color: var(--bg); padding: 10px 18px; border-radius: 10px; font: 600 15px inherit; font-family: inherit; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  [hidden] { display: none !important; }
+  @media (max-width: 520px) { .sentence { font-size: 21px; } .card { padding: 20px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>TR-EN dikte testi <span class="set" id="set" hidden></span></h1>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <div class="tabs">
+    <button id="tab-script" class="active">Hazır cümleler</button>
+    <button id="tab-free">Serbest konuşma</button>
+  </div>
+
+  <!-- Hazır cümleler -->
+  <section id="script">
+    <div class="card">
+      <div class="meta"><span id="sid"></span><span id="sstate"></span></div>
+      <div class="sentence" id="sentence">Yükleniyor…</div>
+      <div class="terms" id="terms"></div>
+      <div class="controls">
+        <button class="nav" id="prev" title="Önceki (←)">‹</button>
+        <button class="rec" id="rec"><span class="dot"></span><span id="rec-label">Kaydet</span></button>
+        <button class="nav" id="next" title="Sonraki (→)">›</button>
+        <div class="meter"><i id="meter"></i></div>
+        <div class="timer" id="timer">0.0</div>
+      </div>
+      <audio id="player" controls hidden></audio>
+      <div class="status" id="status"></div>
+    </div>
+    <p class="hint">
+      <kbd>Space</kbd> kaydı başlatır ve durdurur, <kbd>←</kbd> <kbd>→</kbd> cümleler arasında gezdirir.
+      Okur gibi değil, Slack'te birine sesli mesaj atar gibi konuş. Cümleyi kendine göre değiştirirsen sorun değil,
+      ama o zaman serbest konuşma sekmesini kullan ki referans doğru olsun.
+    </p>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- Serbest konuşma -->
+  <section id="free" hidden>
+    <div class="card">
+      <div class="meta"><span>Serbest kayıt</span><span id="fstate"></span></div>
+      <p style="margin:0;color:var(--muted)">
+        Aklına gelen bir şeyi gerçekten konuşur gibi söyle, sonra ne dediysen aynen yaz.
+        En gerçekçi test verisi bu olur.
+      </p>
+      <div class="controls">
+        <button class="rec" id="frec"><span class="dot"></span><span id="frec-label">Kaydet</span></button>
+        <div class="meter"><i id="fmeter"></i></div>
+        <div class="timer" id="ftimer">0.0</div>
+      </div>
+      <audio id="fplayer" controls hidden></audio>
+      <label>Tam olarak ne dedin? (referans metin)
+        <textarea id="ftext" placeholder="Örn: Abi PR'ı approve ettim, akşam deploy'larız."></textarea>
+      </label>
+      <label>İçindeki İngilizce terimler (virgülle)
+        <input type="text" id="fterms" placeholder="PR, approve, deploy" />
+      </label>
+      <button class="save" id="fsave" disabled>Kaydet ve ekle</button>
+      <div class="status" id="fstatus"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id)
+let items = []
+let index = 0
+let mode = 'script'
+
+// ---------- Ses kaydı: mikrofon → 16 kHz mono PCM16 WAV ----------
+const WORKLET = `class Rec extends AudioWorkletProcessor {
+  process(inputs) { const ch = inputs[0][0]; if (ch) this.port.postMessage(ch.slice(0)); return true }
+}
+registerProcessor('rec', Rec)`
+
+let ctx, stream, source, node, chunks = [], recording = false, startedAt = 0, tick, level = 0
+
+async function ensureAudio() {
+  if (!stream) {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    })
+  }
+  if (!ctx) {
+    ctx = new AudioContext()
+    const url = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))
+    await ctx.audioWorklet.addModule(url)
+  }
+  if (ctx.state === 'suspended') await ctx.resume()
+}
+
+async function startRecording(meterEl, timerEl) {
+  await ensureAudio()
+  chunks = []
+  source = ctx.createMediaStreamSource(stream)
+  node = new AudioWorkletNode(ctx, 'rec')
+  node.port.onmessage = (e) => {
+    chunks.push(e.data)
+    let sum = 0
+    for (const v of e.data) sum += v * v
+    level = Math.min(1, Math.sqrt(sum / e.data.length) * 6)
+  }
+  source.connect(node)
+  node.connect(ctx.destination) // çıkış sessiz; sadece işlenmesi için
+  recording = true
+  startedAt = performance.now()
+  tick = setInterval(() => {
+    meterEl.style.width = `${Math.round(level * 100)}%`
+    timerEl.textContent = ((performance.now() - startedAt) / 1000).toFixed(1)
+  }, 60)
+}
+
+function stopRecording(meterEl) {
+  recording = false
+  clearInterval(tick)
+  meterEl.style.width = '0'
+  source.disconnect()
+  node.disconnect()
+  const length = chunks.reduce((n, c) => n + c.length, 0)
+  const pcm = new Float32Array(length)
+  let offset = 0
+  for (const c of chunks) { pcm.set(c, offset); offset += c.length }
+  return encodeWav(downsample(pcm, ctx.sampleRate, 16000), 16000)
+}
+
+function downsample(buf, from, to) {
+  if (from === to) return buf
+  const ratio = from / to
+  const out = new Float32Array(Math.floor(buf.length / ratio))
+  for (let i = 0; i < out.length; i++) {
+    const start = Math.floor(i * ratio)
+    const end = Math.min(buf.length, Math.floor((i + 1) * ratio))
+    let sum = 0
+    for (let j = start; j < end; j++) sum += buf[j]
+    out[i] = sum / Math.max(1, end - start)
+  }
+  return out
+}
+
+function encodeWav(samples, rate) {
+  const buffer = new ArrayBuffer(44 + samples.length * 2)
+  const v = new DataView(buffer)
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)) }
+  str(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); str(8, 'WAVE')
+  str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true)
+  str(36, 'data'); v.setUint32(40, samples.length * 2, true)
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+  }
+  return new Blob([buffer], { type: 'audio/wav' })
+}
+
+async function upload(id, wav) {
+  const res = await fetch(`/api/recordings/${id}`, { method: 'POST', body: wav })
+  if (!res.ok) throw new Error((await res.json()).error || res.status)
+}
+
+// ---------- Hazır cümleler ----------
+async function showSet() {
+  const info = await (await fetch('/api/info')).json()
+  const el = $('set')
+  el.textContent = `${info.set} seti`
+  el.title = `Cümleler: ${info.sentences} · Kayıtlar: ${info.recordings}`
+  el.classList.toggle('custom', info.set !== 'ana')
+  el.hidden = false
+  if (info.set !== 'ana') document.title = `TR-EN Dikte Testi · ${info.set}`
+}
+
+async function load() {
+  showSet().catch(() => {})
+  items = await (await fetch('/api/state')).json()
+  const firstTodo = items.findIndex((s) => !s.free && !s.recorded)
+  index = firstTodo === -1 ? 0 : firstTodo
+  render()
+}
+
+function scriptItems() { return items.filter((s) => !s.free) }
+
+function render() {
+  const list = scriptItems()
+  const s = list[index]
+  const done = items.filter((x) => x.recorded).length
+  $('progress').textContent = `${done} / ${items.length} kayıt`
+  if (!s) return
+  $('sid').textContent = `${s.id} · ${index + 1}/${list.length}`
+  $('sstate').textContent = s.recorded ? 'Kaydedildi ✓' : ''
+  $('sentence').textContent = s.text
+  $('terms').innerHTML = ''
+  for (const t of s.terms) {
+    const span = document.createElement('span')
+    span.textContent = t
+    $('terms').appendChild(span)
+  }
+  const player = $('player')
+  if (s.recorded) { player.src = `/recordings/${s.id}.wav?t=${Date.now()}`; player.hidden = false }
+  else { player.removeAttribute('src'); player.hidden = true }
+  $('rec-label').textContent = recording ? 'Durdur' : s.recorded ? 'Yeniden kaydet' : 'Kaydet'
+  $('list').innerHTML = ''
+  list.forEach((x, i) => {
+    const b = document.createElement('button')
+    b.textContent = x.id
+    b.className = (x.recorded ? 'done ' : '') + (i === index ? 'current' : '')
+    b.onclick = () => { if (!recording) { index = i; status(''); render() } }
+    $('list').appendChild(b)
+  })
+}
+
+function status(text, kind = '', el = $('status')) {
+  el.textContent = text
+  el.className = `status ${kind}`
+}
+
+async function toggleScript() {
+  const s = scriptItems()[index]
+  if (!s) return
+  try {
+    if (!recording) {
+      await startRecording($('meter'), $('timer'))
+      $('rec').classList.add('recording')
+      $('player').hidden = true
+      status('Kaydediyor… bitince Space')
+    } else {
+      const wav = stopRecording($('meter'))
+      $('rec').classList.remove('recording')
+      await upload(s.id, wav)
+      s.recorded = true
+      status(`${s.id} kaydedildi`, 'ok')
+      const list = scriptItems()
+      const next = list.findIndex((x, i) => i > index && !x.recorded)
+      if (next !== -1) index = next
+    }
+  } catch (err) {
+    recording = false
+    $('rec').classList.remove('recording')
+    status(micError(err), 'err')
+  }
+  render()
+}
+
+function micError(err) {
+  if (err && err.name === 'NotAllowedError') return 'Mikrofon izni verilmedi. Adres çubuğundan izin ver ve tekrar dene.'
+  if (err && err.name === 'NotFoundError') return 'Mikrofon bulunamadı.'
+  return `Hata: ${err && err.message ? err.message : err}`
+}
+
+// ---------- Serbest konuşma ----------
+let freeWav = null
+
+async function toggleFree() {
+  try {
+    if (!recording) {
+      await startRecording($('fmeter'), $('ftimer'))
+      $('frec').classList.add('recording')
+      $('frec-label').textContent = 'Durdur'
+      $('fplayer').hidden = true
+      status('Kaydediyor…', '', $('fstatus'))
+    } else {
+      freeWav = stopRecording($('fmeter'))
+      $('frec').classList.remove('recording')
+      $('frec-label').textContent = 'Yeniden kaydet'
+      $('fplayer').src = URL.createObjectURL(freeWav)
+      $('fplayer').hidden = false
+      status('Şimdi ne dediysen aynen yaz, sonra kaydet.', '', $('fstatus'))
+      $('ftext').focus()
+    }
+  } catch (err) {
+    recording = false
+    $('frec').classList.remove('recording')
+    status(micError(err), 'err', $('fstatus'))
+  }
+  updateFreeSave()
+}
+
+function updateFreeSave() {
+  $('fsave').disabled = !freeWav || !$('ftext').value.trim() || recording
+}
+
+async function saveFree() {
+  $('fsave').disabled = true
+  try {
+    const res = await fetch('/api/sentences', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: $('ftext').value, terms: $('fterms').value.split(',') })
+    })
+    const entry = await res.json()
+    if (!res.ok) throw new Error(entry.error)
+    await upload(entry.id, freeWav)
+    items.push({ ...entry, recorded: true })
+    freeWav = null
+    $('ftext').value = ''
+    $('fterms').value = ''
+    $('fplayer').hidden = true
+    $('frec-label').textContent = 'Kaydet'
+    status(`${entry.id} eklendi. Bir tane daha?`, 'ok', $('fstatus'))
+    render()
+  } catch (err) {
+    status(`Hata: ${err.message}`, 'err', $('fstatus'))
+  }
+  updateFreeSave()
+}
+
+// ---------- Olaylar ----------
+function setMode(m) {
+  if (recording) return
+  mode = m
+  $('script').hidden = m !== 'script'
+  $('free').hidden = m !== 'free'
+  $('tab-script').classList.toggle('active', m === 'script')
+  $('tab-free').classList.toggle('active', m === 'free')
+}
+
+$('tab-script').onclick = () => setMode('script')
+$('tab-free').onclick = () => setMode('free')
+$('rec').onclick = toggleScript
+$('frec').onclick = toggleFree
+$('fsave').onclick = saveFree
+$('ftext').oninput = updateFreeSave
+$('prev').onclick = () => { if (!recording && index > 0) { index--; status(''); render() } }
+$('next').onclick = () => { if (!recording && index < scriptItems().length - 1) { index++; status(''); render() } }
+
+document.addEventListener('keydown', (e) => {
+  const typing = ['TEXTAREA', 'INPUT'].includes(document.activeElement?.tagName)
+  if (typing || e.repeat) return
+  if (e.code === 'Space') {
+    e.preventDefault()
+    mode === 'script' ? toggleScript() : toggleFree()
+  } else if (mode === 'script' && e.code === 'ArrowLeft') $('prev').click()
+  else if (mode === 'script' && e.code === 'ArrowRight') $('next').click()
+})
+
+load()
+</script>
+</body>
+</html>

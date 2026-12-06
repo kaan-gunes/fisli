@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: swift test
+    # Apple Silicon; paket Swift 6 araç zinciri istiyor (Package.swift: swift-tools-version 6.0)
+    runs-on: macos-26
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Araç sürümleri
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      # Testler mikrofon, izin, ağ ya da whisper-server istemiyor.
+      # Makinede olmayan klavye düzenlerine bakan testler atlanıyor.
+      - name: Testler
+        run: swift test

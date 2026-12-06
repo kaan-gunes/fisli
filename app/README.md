@@ -1,0 +1,96 @@
+# Fisli: teknik belge
+
+Nasıl çalıştığı, ayarlar ve config.json, modeller, geliştirme araçları ve dağıtım. Genel tanıtım, kurulum ve kaynaktan derleme için depo kökündeki [README](../README.md).
+
+## Nasıl çalışıyor
+
+1. **⌃⌥ basılı:** Ekranın altında küçük bir gösterge belirir, mikrofon açılır. Model uyuyorsa bu sırada uyanır (large-v3 ile yaklaşık 0,7 sn). Mikrofon yalnız kısayol basılıyken açık; boştayken ses motoru kapalı mikrofonla hazır bekler, böylece kayıt daha çabuk başlar ve ilk hece kaybolmaz. Bluetooth kulaklıkta bu hazırlık yapılmaz, kulaklık boşuna görüşme moduna geçmesin.
+2. **⌃⌥ bırakıldı:** Ses whisper.cpp'ye (Metal, M serisi GPU) gider. Dil Türkçe; Whisper her adımda 5 adayı birlikte tartar (beam search). İpucu olarak sırayla kişisel sözlük, İngilizce terimleri Türkçe ekleriyle kullanan üç doğal cümle ("GitHub'a push'ladım" gibi) ve karışık konuşma örneği verilir. whisper.cpp ipucunun yalnız son 223 jetonunu tutar, fazlasını baştan, yani sözlükten keser. Bu yüzden sözlük uzadıkça ipucu kısalır: liste virgüllerle birlikte yaklaşık 160 harfi geçince üç doğal cümleden yalnız sonuncusu kalır, 300 harfi geçince o da çıkar. Terimler hep gider, ama liste yaklaşık 530 harfi (60-70 terim) geçerse whisper.cpp baştakileri keser.
+3. **Yazma:** Önce Ayarlar'daki düzeltmeler uygulanır ("Git Hub" → "GitHub" gibi). Metin panoya konup Cmd+V gönderilir, sonra pano eski hâline döner. Cmd+V klavye düzenine göre gönderilir; Türkçe F ya da Dvorak'ta da doğru tuşa basılır.
+4. **Uyku:** 10 dakika (Ayarlar'dan değişir) kullanılmazsa model bellekten atılır. Uygulama uyurken yaklaşık 75 MB bellek, %0 işlemci kullanır.
+
+Kısayol basılıyken başka bir tuşa ya da değiştiriciye basılırsa (⌃⌥+ok, ⌃⌥⌘ gibi) kayıt iptal olur; normal kısayolların bozulmaz. 0,4 saniyeden kısa basışlar yok sayılır.
+
+## İlk açılış: Kurulum
+
+Bir şey eksikse Fisli açılışta **Kurulum** penceresini gösterir. Sonradan da menüden "Kurulum…" ile açılır. Dört adım var; biten adım yeşil ✓ olur, pencere açıkken izinlere saniyede bir bakılır:
+
+1. **Mikrofon:** "İzin ver" sistemin sorusunu açar. Daha önce reddettiysen düğme Sistem Ayarları'nı açar.
+2. **Erişilebilirlik:** Yazıyı imlecin olduğu yere koymak ve kısayolu dinlemek için. Düğme Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'i açar; Fisli'nin düğmesini aç. Fisli listede varsa ama çalışmıyorsa "−" ile kaldırıp yeniden ekle. İzin gelince kısayol kendiliğinden dinlenmeye başlar, uygulamayı yeniden açmak gerekmez.
+3. **Model:** "Doğru (1,1 GB)" ya da "Hızlı (0,6 GB)" seç, İndir'e bas. Bir model zaten yüklüyse bu adım hazır görünür.
+4. **Dene:** Bir metin kutusuna tıkla (pencerede de bir tane var), kısayola basılı tut, konuş, bırak. "Bitti" pencereyi kapatır.
+
+Giriş İzleme izni gerekmez: Erişilebilirlik kısayolu dinlemeye de yetiyor.
+
+## Ayarlar
+
+Menüden "Ayarlar…" (⌘,). Fisli zaten açıkken uygulamayı Finder'dan yeniden açarsan da bu pencere gelir. Her değişiklik hemen geçerli olur ve `~/Library/Application Support/Fisli/config.json` dosyasına yazılır:
+
+- **Kısayol:** ⌃⌥ (varsayılan), sağ ⌘, sağ ⌥ ya da fn. Değişince yeni tuş hemen dinlenir. Sağ ⌥, Türkçe klavyede @ gibi işaretlerle çakışabilir. fn seçersen Sistem Ayarları → Klavye → "🌐 tuşuna basınca" seçeneğini **Hiçbir şey yapma** yap; yoksa fn emoji penceresini de açar.
+- **Sözlük:** Her satıra bir terim (sık kullandığın adlar, ürünler). Bir sonraki diktede Whisper'a ipucu olur. Liste uzadıkça altında bir not çıkar: önce örnek cümlelerden yalnız birinin kullanıldığını, sonra örnek cümlelerin kapandığını (turuncu), liste çok uzunsa Whisper'ın baştaki terimleri görmediğini (kırmızı) söyler ve yaklaşık kaç harf silmen gerektiğini yazar (bkz. Nasıl çalışıyor).
+- **Düzeltmeler:** Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için. Her satıra bir düzeltme: `Git Hub → GitHub`; ok yerine `->` da yazabilirsin. Büyük/küçük harf fark etmez; İ/i ve I/ı Türkçedeki gibi eşleşir, büyük I İngilizce kelimeler için i'ye de uyar. Yalnız kelimenin tamamı değişir: `Base → Supabase` kuralı "Firebase" ve "Basecamp" kelimelerine dokunmaz. Arkasındaki kesme ve ek de kalır: "Git Hub'a" → "GitHub'a". Kurallar çakışırsa uzun olan kazanır. Düzenli ifade yok, yazdığın metin aynen aranır. Okunamayan satırlar (okun bir yanı boşsa) yok sayılır ve altta kaç tane olduğu yazar.
+- **Model:** Doğru ya da Hızlı. Seçtiğin model yüklü değilse orada indirebilirsin. Değiştirince model bellekten atılır, bir sonraki dikte yeni modelle yapılır.
+- **Uyku süresi:** 1 ile 120 dakika arası.
+- **Oturum açılınca başlat:** Fisli'yi macOS'in Giriş Öğeleri'ne ekler (Sistem Ayarları → Genel → Giriş Öğeleri'nde görünür). Yalnız `Fisli.app`'ten açıldığında çalışır; `swift build` çıktısında kapalı görünür. Bu ayar config.json'da tutulmaz, doğrusu sistemde.
+
+### config.json (ileri düzey)
+
+Ayarlar penceresindeki "config.json'u aç" düğmesiyle açılır. Elle yaptığın değişiklikler menü ya da Ayarlar penceresi açılınca okunur ve hemen uygulanır. Dosya okunamazsa Fisli varsayılanlarla çalışır ve dosyaya dokunmaz; ilk ayar değişikliğinde bozuk dosya `config.bozuk.json` olarak saklanır.
+
+| Alan | Varsayılan | Ne işe yarar |
+| --- | --- | --- |
+| `modelPath` | `~/Library/Application Support/Fisli/models/ggml-large-v3-q5_0.bin` | whisper.cpp modeli. Başka bir yerdeki modeli de gösterebilir |
+| `vocabulary` | Slack, Notion, Figma… | Sık kullandığın adlar; Whisper'a ipucu olur |
+| `replacements` | boş | Düzeltmeler, her biri bir satır: `"Git Hub → GitHub"` |
+| `language` | `tr` | Dil tespitini atlar |
+| `hotkey` | `ctrl+option` | `ctrl+option`, `right-command`, `right-option` ya da `fn` |
+| `idleMinutes` | `10` | Model kaç dakika boşta kalınca uyusun |
+| `serverPath` | boş | whisper-server'ın yolu. Boşsa uygulamanın içindeki, uygulama paketi yoksa (`swift build` çıktısı) depo kökündeki `bin/whisper-server` kullanılır |
+
+Eksik alanlar varsayılanla dolar; eski sürümün dosyası olduğu gibi açılır. Günlük: `~/Library/Logs/Fisli.log` (menüden "Günlüğü aç"; yalnız süreler ve hatalar, söylediğin metin yazılmaz). Her diktede mikrofonun ne kadar çabuk açıldığı da yazılır: `Mikrofon: ilk ses +… ms` satırındaki sayı, kısayola bastıktan kaç milisaniye sonra sesin yakalanmaya başladığını gösterir. Bu sürede söylenen kaybolur.
+
+## Modeller
+
+| Ad | Dosya | Boyut |
+| --- | --- | --- |
+| Doğru (varsayılan) | `ggml-large-v3-q5_0.bin` | 1,1 GB |
+| Hızlı | `ggml-large-v3-turbo-q5_0.bin` | 0,6 GB |
+
+- Hugging Face'teki `ggerganov/whisper.cpp` deposundan iner ve `~/Library/Application Support/Fisli/models/` klasörüne konur. İnternet yalnız bu indirme için gerekir.
+- İnen dosyanın boyutu ve SHA-256'sı kontrol edilir; tutmazsa silinir. Tutarsa tek hamlede yerine taşınır ve hemen kullanılmaya başlar.
+- Vazgeçersen ya da bağlantı koparsa bir sonraki denemede kaldığı yerden sürer (uygulamayı kapatıp açsan da). Kaldığı yer kullanılamazsa baştan iner.
+- Modeller Time Machine yedeğine alınmaz; gerekirse yeniden indirilir.
+- Bir model "yüklü" sayılır: `modelPath` var olan bir dosyayı gösteriyorsa, dosya modeller klasöründeyse ya da şu an kullanılan modelin yanındaysa. Böylece elle indirilmiş modeller yeniden indirilmez.
+
+## Geliştirme
+
+Derleme, imza ve `whisper-server`'ın hazırlanması depo kökündeki [README](../README.md) içinde (Kaynaktan derleme).
+
+`whisper-server` whisper.cpp v1.9.5'ten arm64 için derleniyor: Metal açık ve Metal kodu dosyanın içine gömülü, kütüphaneler statik bağlı, yanında başka dosya istemiyor. Derleme seçenekleri `../scripts/build-whisper-server.sh` içinde. `build-app.sh` dosyayı depo kökündeki `bin/` klasöründen alıp uygulamanın içine koyar; başka bir yol için `WHISPER_SERVER` ortam değişkeni kullanılır. Uygulama çalışırken sunucuyu şu sırayla arar: config.json'daki `serverPath`, uygulamanın içindeki `Contents/Resources/whisper-server`, depo kökündeki `bin/whisper-server`. Bu son yol derleme anında kaynak dosyanın yerinden çıkarılır ve yalnız düz `swift build` çıktısında var; `build-app.sh` `-DFISLI_APP_BUNDLE` ile derler, derleyen makinenin yolu Fisli.app'e girmez.
+
+Testler: `swift test` (metin süzgeci, düzeltmeler, WAV, config.json uyumluluğu, Whisper ipucu ve istek alanları, model kataloğu, kısayol kararları, klavye düzeni). Uygulama simgesi `scripts/make-icon.swift` ile üretilir (`swift scripts/make-icon.swift` → `Resources/AppIcon.icns`); işaret `landing/assets/icon.svg` ile aynı.
+
+Arayüzsüz araçlar (önce `swift build -c release`; `build-app.sh`'tan sonra da yeniden, yoksa `.build/release/Fisli` depodaki `whisper-server`'ı bulamaz):
+
+- `.build/release/Fisli --transcribe kayit.wav` bir kaydı yazıya döker; süzgeç ve düzeltmeler uygulamadaki gibi uygulanır.
+- `.build/release/Fisli --test-download <adres> <sha256> <bayt> <klasör> [--cancel-at <bayt>]` indiriciyi gerçek model yerine verilen dosyayla dener (ör. `file://` ya da yerel bir sunucu). Ayarlara ve günlüğe dokunmaz; `--cancel-at` verilirse o noktada vazgeçip kaldığı yerden sürdürür.
+- `.build/release/Fisli --mic-latency [tekrar]` kısayola basmadan kaydı açıp kapatır, mikrofonun açılış süresini önce eski yolla, sonra hazır motorla ölçer ve her seferinde mikrofonun kapandığına bakar. Ses saklanmaz. Mikrofon izni, komutu çalıştıran uygulamaya (ör. Terminal) verilmiş olmalı; yoksa izin sormadan çıkar.
+
+### Dağıtım (geliştirici için)
+
+```bash
+scripts/build-app.sh
+scripts/make-dmg.sh        # build/Fisli-<sürüm>.dmg
+```
+
+Sürüm `Resources/Info.plist`'teki `CFBundleShortVersionString`'ten okunur. DMG'de Fisli.app ve Applications kısayolu var; yalnız macOS'in kendi `hdiutil`'i kullanılır.
+
+Herkese açık dağıtım için bu yetmez. Fisli şimdi yerel sertifikayla (ya da ad-hoc) imzalanıyor ve Apple bu imzayı tanımıyor, o yüzden başka Mac'lerde ilk açılışta Gatekeeper uyarısı çıkıyor (nasıl geçileceği kök README'deki Kurulum bölümünde). Uyarısız açılması için gerekenler henüz kurulmadı:
+
+- Apple Developer Program üyeliği (yıllık ücretli) ve "Developer ID Application" sertifikası.
+- whisper-server'ın ve Fisli'nin bu sertifikayla, Hardened Runtime açık imzalanması. Hardened Runtime'da mikrofon için `com.apple.security.device.audio-input` yetkisi gerekir.
+- DMG'nin `xcrun notarytool` ile Apple'a gönderilmesi, onay gelince `xcrun stapler staple` ile onayın DMG'ye iliştirilmesi.
+
+## Ölçümler
+
+Doğruluk sayıları depo kökündeki [README](../README.md) içinde (Doğruluk). Ölçüm `../tr-en-bench` ile yapılıyor: uygulamanın isteği orada `app` adıyla, ipucusuz düz Whisper (dil Türkçe) `tr` adıyla denenir. Ayarların tamamı [tr-en-bench/README.md](../tr-en-bench/README.md) içinde.
