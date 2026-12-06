@@ -69,8 +69,7 @@ enum DevCommands {
     url: URL, sha256: String, size: Int64, directory: URL, cancelAt: Int64?
   ) async -> Int32 {
     let model = ModelInfo(
-      id: "test", title: "Deneme", detail: "", fileName: url.lastPathComponent, size: size,
-      sha256: sha256, url: url)
+      title: "Deneme", fileName: url.lastPathComponent, size: size, sha256: sha256, url: url)
     let downloader = ModelDownloader(directory: directory)
     var installed: URL?
     downloader.onInstalled = { _, url in installed = url }

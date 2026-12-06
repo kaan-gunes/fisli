@@ -65,7 +65,6 @@ struct SetupView: View {
   @ObservedObject var downloader: ModelDownloader
   let onDone: () -> Void
 
-  @State private var choice = ModelCatalog.accurate
   @State private var trial = ""
   /// Sistemin Erişilebilirlik penceresi bir kez açılır; sonraki tıklamalar yalnız ayarları açar
   @State private var askedAccessibility = false
@@ -109,10 +108,6 @@ struct SetupView: View {
     }
     .padding(24)
     .frame(width: 480)
-    .onAppear {
-      // Süren bir indirme varsa onu göster
-      if let model = downloader.phase.model { choice = model }
-    }
   }
 
   // MARK: Adımlar
@@ -156,20 +151,13 @@ struct SetupView: View {
     if modelReady {
       Text("Hazır: \(currentModelName)").foregroundStyle(.secondary)
     } else {
-      Text("Konuşmayı yazıya döken model. İnternet yalnız bu indirme için gerekir.")
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-      Picker("", selection: $choice) {
-        ForEach(ModelCatalog.all) { model in
-          Text(model.label).tag(model)
-        }
-      }
-      .pickerStyle(.segmented)
-      .labelsHidden()
-      .disabled(downloader.isBusy)
-      .frame(maxWidth: 300)
-      Text(choice.detail).font(.caption).foregroundStyle(.secondary)
-      ModelDownloadView(model: choice, downloader: downloader)
+      Text(
+        "Konuşmayı yazıya döken model: \(ModelCatalog.largeV3.label). İnternet yalnız bu "
+          + "indirme için gerekir."
+      )
+      .foregroundStyle(.secondary)
+      .fixedSize(horizontal: false, vertical: true)
+      ModelDownloadView(model: ModelCatalog.largeV3, downloader: downloader)
         .padding(.top, 2)
     }
   }

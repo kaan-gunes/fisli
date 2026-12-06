@@ -17,7 +17,7 @@ Bir şey eksikse Fisli açılışta **Kurulum** penceresini gösterir. Sonradan 
 
 1. **Mikrofon:** "İzin ver" sistemin sorusunu açar. Daha önce reddettiysen düğme Sistem Ayarları'nı açar.
 2. **Erişilebilirlik:** Yazıyı imlecin olduğu yere koymak ve kısayolu dinlemek için. Düğme Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'i açar; Fisli'nin düğmesini aç. Fisli listede varsa ama çalışmıyorsa "−" ile kaldırıp yeniden ekle. İzin gelince kısayol kendiliğinden dinlenmeye başlar, uygulamayı yeniden açmak gerekmez.
-3. **Model:** "Doğru (1,1 GB)" ya da "Hızlı (0,6 GB)" seç, İndir'e bas. Bir model zaten yüklüyse bu adım hazır görünür.
+3. **Model:** Whisper large-v3 (1,1 GB) için İndir'e bas. Model zaten yüklüyse ya da config.json başka bir model dosyasını gösteriyorsa bu adım hazır görünür.
 4. **Dene:** Bir metin kutusuna tıkla (pencerede de bir tane var), kısayola basılı tut, konuş, bırak. "Bitti" pencereyi kapatır.
 
 Giriş İzleme izni gerekmez: Erişilebilirlik kısayolu dinlemeye de yetiyor.
@@ -32,7 +32,7 @@ Menüden "Ayarlar…" (⌘,). Fisli zaten açıkken uygulamayı Finder'dan yenid
   - Harf, rakam ya da boşluk gibi tuşlar (⌥Space gibi) kombinasyona giremez. Fisli tuş olaylarını yalnız okur, yutamaz; basılı tutulan tuş öndeki uygulamaya yazılırdı.
 - **Sözlük:** Her satıra bir terim (sık kullandığın adlar, ürünler). Bir sonraki diktede Whisper'a ipucu olur. Liste uzadıkça altında bir not çıkar: önce örnek cümlelerden yalnız birinin kullanıldığını, sonra örnek cümlelerin kapandığını (turuncu), liste çok uzunsa Whisper'ın baştaki terimleri görmediğini (kırmızı) söyler ve yaklaşık kaç harf silmen gerektiğini yazar (bkz. Nasıl çalışıyor).
 - **Düzeltmeler:** Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için. Her satıra bir düzeltme: `Git Hub → GitHub`; ok yerine `->` da yazabilirsin. Büyük/küçük harf fark etmez; İ/i ve I/ı Türkçedeki gibi eşleşir, büyük I İngilizce kelimeler için i'ye de uyar. Yalnız kelimenin tamamı değişir: `Base → Supabase` kuralı "Firebase" ve "Basecamp" kelimelerine dokunmaz. Arkasındaki kesme ve ek de kalır: "Git Hub'a" → "GitHub'a". Kurallar çakışırsa uzun olan kazanır. Düzenli ifade yok, yazdığın metin aynen aranır. Okunamayan satırlar (okun bir yanı boşsa) yok sayılır ve altta kaç tane olduğu yazar.
-- **Model:** Doğru ya da Hızlı. Seçtiğin model yüklü değilse orada indirebilirsin. Değiştirince model bellekten atılır, bir sonraki dikte yeni modelle yapılır.
+- **Model:** Whisper large-v3'ün yüklü olup olmadığı görünür; yüklü değilse orada indirebilirsin. config.json'daki `modelPath` başka bir ggml modelini gösteriyorsa o dosyanın adı yazar; large-v3 yüklüyse tek düğmeyle ona dönülür. Model değişince bellekten atılır, bir sonraki dikte yeni modelle yapılır.
 - **Uyku süresi:** 1 ile 120 dakika arası.
 - **Oturum açılınca başlat:** Fisli'yi macOS'in Giriş Öğeleri'ne ekler (Sistem Ayarları → Genel → Giriş Öğeleri'nde görünür). Yalnız `Fisli.app`'ten açıldığında çalışır; `swift build` çıktısında kapalı görünür. Bu ayar config.json'da tutulmaz, doğrusu sistemde.
 
@@ -52,18 +52,18 @@ Ayarlar penceresindeki "config.json'u aç" düğmesiyle açılır. Elle yaptığ
 
 Eksik alanlar varsayılanla dolar; eski sürümün dosyası olduğu gibi açılır. Günlük: `~/Library/Logs/Fisli.log` (menüden "Günlüğü aç"; yalnız süreler ve hatalar, söylediğin metin yazılmaz). Her diktede mikrofonun ne kadar çabuk açıldığı da yazılır: `Mikrofon: ilk ses +… ms` satırındaki sayı, kısayola bastıktan kaç milisaniye sonra sesin yakalanmaya başladığını gösterir. Bu sürede söylenen kaybolur.
 
-## Modeller
+## Model
 
 | Ad | Dosya | Boyut |
 | --- | --- | --- |
-| Doğru (varsayılan) | `ggml-large-v3-q5_0.bin` | 1,1 GB |
-| Hızlı | `ggml-large-v3-turbo-q5_0.bin` | 0,6 GB |
+| Whisper large-v3 (q5_0) | `ggml-large-v3-q5_0.bin` | 1,1 GB |
 
 - Hugging Face'teki `ggerganov/whisper.cpp` deposundan iner ve `~/Library/Application Support/Fisli/models/` klasörüne konur. İnternet yalnız bu indirme için gerekir.
 - İnen dosyanın boyutu ve SHA-256'sı kontrol edilir; tutmazsa silinir. Tutarsa tek hamlede yerine taşınır ve hemen kullanılmaya başlar.
 - Vazgeçersen ya da bağlantı koparsa bir sonraki denemede kaldığı yerden sürer (uygulamayı kapatıp açsan da). Kaldığı yer kullanılamazsa baştan iner.
 - Modeller Time Machine yedeğine alınmaz; gerekirse yeniden indirilir.
-- Bir model "yüklü" sayılır: `modelPath` var olan bir dosyayı gösteriyorsa, dosya modeller klasöründeyse ya da şu an kullanılan modelin yanındaysa. Böylece elle indirilmiş modeller yeniden indirilmez.
+- Model "yüklü" sayılır: `modelPath` var olan bir dosyayı gösteriyorsa, dosya modeller klasöründeyse ya da şu an kullanılan modelin yanındaysa. Böylece elle indirilmiş model yeniden indirilmez.
+- `modelPath` başka bir ggml modelini de gösterebilir (elle indirilmiş, ör. eski sürümün ikinci modeli); dosya durdukça o kullanılır. Dosya silinirse uygulama yüklü large-v3'e geçer, o da yoksa Kurulum indirmeyi önerir.
 
 ## Geliştirme
 

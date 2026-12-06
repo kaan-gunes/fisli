@@ -11,7 +11,7 @@ Düzenek iki şeye bakıyor: İngilizce terimler İngilizce yazılmış mı, cü
 ## Gerekenler
 
 - **whisper-server:** Depo kökündeki `bin/` klasöründen alınır. Nasıl derlendiği `../app/README.md` dosyasında, Geliştirme bölümünde. Başka bir yol için `WHISPER_SERVER` ortam değişkeni.
-- **Model:** `models/` klasörüne bir ya da birkaç `ggml-*.bin`. Fisli'nin "Doğru" modeli `ggml-large-v3-q5_0.bin`, "Hızlı" modeli `ggml-large-v3-turbo-q5_0.bin`. İkisi de [huggingface.co/ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp/tree/main) adresinde.
+- **Model:** `models/` klasörüne bir ya da birkaç `ggml-*.bin`. Fisli'nin kullandığı model `ggml-large-v3-q5_0.bin`; [huggingface.co/ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp/tree/main) adresinde.
 - Ölçümler Apple Silicon'da Metal'le yapıldı. Başka donanımda da çalışır, yalnız süreler değişir.
 
 ## 1. Kayıt
@@ -99,13 +99,10 @@ Uygulamanın ipucundaki bazı kelimeler setlerde de geçiyor. Varsayılan sözl�
 | large-v3 · `tr` | %75,8 | %27,0 | %71,4 | %19,2 | 0,8 / 1,0 sn |
 | large-v3 · `app+greedy` | %81,1 | %19,8 | %80,2 | %14,6 | 1,0 / 1,0 sn |
 | large-v3 · `app` | %82,1 | %19,4 | %78,6 | %14,0 | 0,9 / 1,2 sn |
-| turbo · `tr` | %71,6 | %25,5 | %68,3 | %22,3 | 0,6 / 0,5 sn |
-| turbo · `app` | %74,7 | %23,2 | %73,8 | %18,5 | 0,6 / 0,6 sn |
 
 - **İpucu en büyük farkı yaratıyor.** large-v3'te ipucusuz `tr` ile `app` arasında terim isabeti ana sette 6, karisan setinde 7 puan arttı, WER iki sette de 5 puandan fazla düştü.
 - **Doğal cümleler virgüllü listeden iyi.** Fisli'nin önceki isteği aynı sözlüğü yalnız liste ve örnek cümle olarak gönderiyordu. Beam search olmadan bu istek ana sette %78,9 terim ve %20,5 WER, karisan setinde %74,6 ve %19,2 aldı. Doğal cümleler eklenince (`app+greedy`) sonuç %81,1 / %19,8 ve %80,2 / %14,6 oldu. Farklı çıkan 17 karisan cümlesinin 13'ünde hata azaldı, hiçbirinde artmadı.
 - **Beam search** WER'i iki sette de biraz düşürdü. Terim isabetinde ana sette 1 terim kazandırdı, karisan setinde 2 terim kaybettirdi. Fark birkaç cümlelik.
 - **Doğal cümlelerde geçen ad, yalnız listede duran addan daha iyi tanınıyor.** Doğal cümlelerin önceki yazımında geliştiricinin sözlüğündeki iki yapay zekâ aracı adı da vardı. Bu adlar cümlelerden çıkıp yerlerine başka araçlar gelince, adların geçtiği 6 kayıtta isabet 4'ten 1'e indi: Whisper adı sesçe benzeyen bir İngilizce kelimeyle yazdı. Aynı iki ad listenin sonuna alınınca isabet 3'e çıktı. Bu altı kaydın dışında yeni cümleler eskisiyle aynı sonucu verdi; terim isabeti ve hata sayısı iki sette de değişmedi. Sözlükte en çok önemsenen adları listenin sonuna koymak bu kayıtlarda işe yaradı. Whisper bir adı hep aynı biçimde yanlış yazıyorsa Fisli'nin düzeltmeler listesi ("yanlış → doğru") de kullanılabilir.
-- **Hızlı model** (turbo) large-v3'ten 1,5-2 kat hızlı, ama `app` ayarında terim isabeti 5-7 puan, WER 4 puan kadar kötü.
 - **Dil modeliyle düzeltme denendi, bırakıldı.** Whisper çıktısını yerel bir dil modeline (Qwen3.5-4B, llama.cpp) düzelttirmek karisan setinde terim isabetini %80,2'den %84,1'e çıkardı. Ama neredeyse tamamen Türkçe olan kontrol cümlelerini bozdu: "sessiz moda" "silent moda" oldu, "gübre" "gbre" oldu. 4 cümle iyileşti, 4 cümle kötüleşti; üstüne yaklaşık 1 saniye gecikme ve 3 GB model geldi.
 - Fisli internetsiz çalıştığı için bulut tabanlı konuşma tanıma servisleri düzenekte yok.

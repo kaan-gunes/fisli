@@ -38,22 +38,15 @@ struct ModelDownloadView: View {
 
   private var idle: some View {
     let partial = downloader.hasPartialDownload(of: model)
-    return VStack(alignment: .leading, spacing: 4) {
-      HStack(spacing: 10) {
-        Button(partial ? "İndirmeye devam et" : "İndir") { downloader.start(model) }
-          .disabled(downloader.isBusy)
-        Text(
-          partial
-            ? "Kaldığı yerden sürer."
-            : "\(ByteFormat.gigabytes(model.size)), bir kez indirilir."
-        )
-        .foregroundStyle(.secondary)
-      }
-      if downloader.isBusy, let other = downloader.phase.model {
-        Text("Önce \(other.title) modelinin indirmesi bitsin.")
-          .font(.caption)
-          .foregroundStyle(.secondary)
-      }
+    return HStack(spacing: 10) {
+      Button(partial ? "İndirmeye devam et" : "İndir") { downloader.start(model) }
+        .disabled(downloader.isBusy)
+      Text(
+        partial
+          ? "Kaldığı yerden sürer."
+          : "\(ByteFormat.gigabytes(model.size)), bir kez indirilir."
+      )
+      .foregroundStyle(.secondary)
     }
   }
 }

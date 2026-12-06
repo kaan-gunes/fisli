@@ -20,7 +20,7 @@ Erken bir sürüm (0.1.0). Uygulama Apple Developer ID ile imzalanmadı ve notar
 
 - Apple Silicon (M serisi) bir Mac. Intel Mac'lerde çalışmaz.
 - macOS 14 (Sonoma) ya da sonrası.
-- Model için 0,6 ya da 1,1 GB disk alanı. İnternet yalnız ilk indirmede gerekir.
+- Model için 1,1 GB disk alanı. İnternet yalnız ilk indirmede gerekir.
 
 ## Kurulum
 
@@ -74,7 +74,7 @@ Ayarlar menüden açılır (⌘,):
 - **Kısayol:** fn ⌃ ⌥ (varsayılan), ⌃⌥, sağ ⌘, sağ ⌥, fn ya da "Özel kombinasyon…" ile kaydettiğin kendi kombinasyonun. Kombinasyon fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından oluşur; harf ya da boşluk gibi tuşlar giremez.
 - **Sözlük:** Sık kullanılan adlar ve terimler, her satıra bir tane. Whisper'a ipucu olarak gider.
 - **Düzeltmeler:** `yanlış → doğru` biçiminde kurallar. Yalnız kelimenin tamamı değişir, arkasındaki Türkçe ek korunur.
-- **Model:** Doğru (large-v3 q5_0, 1,1 GB) ya da Hızlı (large-v3-turbo q5_0, 0,6 GB).
+- **Model:** Whisper large-v3 (q5_0, 1,1 GB). Yüklü değilse buradan indirilir. Başka bir ggml modeli config.json'daki `modelPath` ile verilebilir.
 - **Uyku süresi:** Model kaç dakika kullanılmayınca bellekten atılsın (varsayılan 10).
 - **Oturum açılınca başlat.**
 
@@ -89,7 +89,7 @@ Ayarlar `~/Library/Application Support/Fisli/config.json` dosyasında durur. Bü
 | Ana (30 kayıt) | %75,8 → %82,1 | %27,0 → %19,0 |
 | Karışan kelimeler (30 kayıt) | %71,4 → %77,8 | %19,2 → %14,4 |
 
-Hızlı model (large-v3-turbo q5_0) Fisli'nin ayarıyla ana sette %74,7 terim isabeti ve %23,2 WER, karışan kelimeler setinde %73,8 ve %18,5 aldı. Bu iki sonuç geliştiricinin 16 terimlik kendi sözlüğüyle ölçüldü. Doğru model M5 işlemcili bir Mac'te bir dikteyi yaklaşık 1,0 saniyede yazıya döküyor.
+Model M5 işlemcili bir Mac'te bir dikteyi yaklaşık 1,0 saniyede yazıya döküyor.
 
 Sık kullandığın adları sözlüğe eklersen o adlar daha sık doğru yazılır. Setler küçük ve tek bir sese ait; başka ses, mikrofon ve konularda sonuç farklı çıkabilir. Yöntem ve bütün sonuçlar: [tr-en-bench/README.md](tr-en-bench/README.md).
 

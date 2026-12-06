@@ -3,30 +3,21 @@ import XCTest
 @testable import Fisli
 
 final class ModelCatalogTests: FisliTestCase {
-  func testCatalog() {
-    XCTAssertEqual(ModelCatalog.all.map(\.id), ["accurate", "fast"])
-    XCTAssertEqual(ModelCatalog.accurate.fileName, "ggml-large-v3-q5_0.bin")
-    XCTAssertEqual(ModelCatalog.accurate.size, 1_081_140_203)
-    XCTAssertEqual(ModelCatalog.fast.fileName, "ggml-large-v3-turbo-q5_0.bin")
-    XCTAssertEqual(ModelCatalog.fast.size, 574_041_195)
-    XCTAssertEqual(ModelCatalog.accurate.label, "Doğru (1,1 GB)")
-    XCTAssertEqual(ModelCatalog.fast.label, "Hızlı (0,6 GB)")
-  }
+  /// Katalogda olmayan bir model dosyası: eski sürümün ikinci modeli ya da elle indirilmiş bir
+  /// model. Davranış dosya adından bağımsız.
+  private let removedModelFile = "ggml-eski-model.bin"
 
-  func testChecksumsAndURLs() {
-    let hex = CharacterSet(charactersIn: "0123456789abcdef")
-    for model in ModelCatalog.all {
-      XCTAssertEqual(model.sha256.count, 64, model.id)
-      XCTAssertTrue(model.sha256.unicodeScalars.allSatisfy(hex.contains), model.id)
-      XCTAssertEqual(
-        model.url.absoluteString,
-        "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/" + model.fileName)
-    }
+  func testCatalog() {
+    let model = ModelCatalog.largeV3
+    XCTAssertEqual(model.fileName, "ggml-large-v3-q5_0.bin")
+    XCTAssertEqual(model.size, 1_081_140_203)
+    XCTAssertEqual(model.label, "Whisper large-v3 (1,1 GB)")
     XCTAssertEqual(
-      ModelCatalog.accurate.sha256,
-      "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1")
+      model.sha256, "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1")
     XCTAssertEqual(
-      ModelCatalog.fast.sha256, "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2")
+      model.url.absoluteString,
+      "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-q5_0.bin")
+    XCTAssertEqual(Config.defaults.modelPath, ModelCatalog.defaultModelPath)
   }
 
   func testSHA256OfFile() throws {
@@ -48,8 +39,9 @@ final class ModelCatalogTests: FisliTestCase {
   }
 
   func testModelForPath() {
-    XCTAssertEqual(ModelCatalog.model(forPath: "~/x/ggml-large-v3-q5_0.bin"), ModelCatalog.accurate)
-    XCTAssertEqual(ModelCatalog.model(forPath: "/a/ggml-large-v3-turbo-q5_0.bin"), ModelCatalog.fast)
+    XCTAssertEqual(ModelCatalog.model(forPath: "~/x/ggml-large-v3-q5_0.bin"), ModelCatalog.largeV3)
+    // Katalogda olmayan her dosya elle verilmiş sayılır
+    XCTAssertNil(ModelCatalog.model(forPath: "/a/" + removedModelFile))
     XCTAssertNil(ModelCatalog.model(forPath: "/a/ggml-small.bin"))
   }
 
@@ -84,59 +76,75 @@ final class ModelCatalogTests: FisliTestCase {
 
   func testNothingInstalled() throws {
     let (models, manual) = try makeFolders()
-    let config = config(modelPath: manual.appendingPathComponent(ModelCatalog.accurate.fileName))
-    for model in ModelCatalog.all {
-      XCTAssertNil(ModelCatalog.installedPath(of: model, config: config, modelsDirectory: models))
-      XCTAssertFalse(ModelCatalog.isInstalled(model, config: config, modelsDirectory: models))
-    }
+    let config = config(modelPath: manual.appendingPathComponent(ModelCatalog.largeV3.fileName))
+    XCTAssertNil(ModelCatalog.installedPath(of: ModelCatalog.largeV3, config: config, modelsDirectory: models))
+    XCTAssertFalse(ModelCatalog.isInstalled(ModelCatalog.largeV3, config: config, modelsDirectory: models))
     XCTAssertNil(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models))
     XCTAssertFalse(ModelCatalog.hasInstalledModel(config, modelsDirectory: models))
   }
 
   func testConfiguredPathIsFound() throws {
     let (models, manual) = try makeFolders()
-    let file = manual.appendingPathComponent(ModelCatalog.accurate.fileName)
+    let file = manual.appendingPathComponent(ModelCatalog.largeV3.fileName)
     try touch(file)
     let config = config(modelPath: file)
     XCTAssertEqual(
-      ModelCatalog.installedPath(of: ModelCatalog.accurate, config: config, modelsDirectory: models), file.path)
-    XCTAssertNil(ModelCatalog.installedPath(of: ModelCatalog.fast, config: config, modelsDirectory: models))
+      ModelCatalog.installedPath(of: ModelCatalog.largeV3, config: config, modelsDirectory: models), file.path)
     XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), file.path)
+    XCTAssertTrue(ModelCatalog.hasInstalledModel(config, modelsDirectory: models))
   }
 
   func testModelsFolderIsFound() throws {
     let (models, manual) = try makeFolders()
-    let fast = models.appendingPathComponent(ModelCatalog.fast.fileName)
-    try touch(fast)
-    // Ayarlardaki dosya yok; modeller klasöründeki Hızlı model bulunur
-    let config = config(modelPath: manual.appendingPathComponent(ModelCatalog.accurate.fileName))
+    let file = models.appendingPathComponent(ModelCatalog.largeV3.fileName)
+    try touch(file)
+    // Ayarlardaki dosya yok; modeller klasöründeki model bulunur
+    let config = config(modelPath: manual.appendingPathComponent("silinmis.bin"))
     XCTAssertEqual(
-      ModelCatalog.installedPath(of: ModelCatalog.fast, config: config, modelsDirectory: models), fast.path)
-    XCTAssertNil(ModelCatalog.installedPath(of: ModelCatalog.accurate, config: config, modelsDirectory: models))
-    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), fast.path)
+      ModelCatalog.installedPath(of: ModelCatalog.largeV3, config: config, modelsDirectory: models), file.path)
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), file.path)
     XCTAssertTrue(ModelCatalog.hasInstalledModel(config, modelsDirectory: models))
   }
 
   func testModelNextToConfiguredOneIsFound() throws {
     let (models, manual) = try makeFolders()
     let custom = manual.appendingPathComponent("ozel-model.bin")
-    let fast = manual.appendingPathComponent(ModelCatalog.fast.fileName)
+    let file = manual.appendingPathComponent(ModelCatalog.largeV3.fileName)
     try touch(custom)
-    try touch(fast)
+    try touch(file)
     let config = config(modelPath: custom)
     XCTAssertEqual(
-      ModelCatalog.installedPath(of: ModelCatalog.fast, config: config, modelsDirectory: models), fast.path)
-    // Ayarlardaki dosya varsa önce o
+      ModelCatalog.installedPath(of: ModelCatalog.largeV3, config: config, modelsDirectory: models), file.path)
+    // Ayarlardaki dosya varsa önce o: elle verilmiş model kullanılmaya devam eder
     XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), custom.path)
   }
 
-  func testCatalogOrderWhenSeveralInstalled() throws {
+  func testRemovedModelStillWorksWhileItsFileExists() throws {
+    // Eski sürümde ikinci model seçilmişse yolu elle verilmiş bir model gibi kullanılır
+    let (models, _) = try makeFolders()
+    let removed = models.appendingPathComponent(removedModelFile)
+    try touch(removed)
+    let config = config(modelPath: removed)
+    XCTAssertNil(ModelCatalog.model(forPath: config.modelPath))
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), removed.path)
+    XCTAssertTrue(ModelCatalog.hasInstalledModel(config, modelsDirectory: models))
+  }
+
+  func testRemovedModelFallsBackToLargeV3() throws {
+    // Dosyası silinmişse large-v3'e düşülür: modeller klasöründe ya da eski dosyanın yanında
     let (models, manual) = try makeFolders()
-    try touch(models.appendingPathComponent(ModelCatalog.fast.fileName))
-    try touch(models.appendingPathComponent(ModelCatalog.accurate.fileName))
-    let config = config(modelPath: manual.appendingPathComponent("silinmis.bin"))
-    XCTAssertEqual(
-      ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models),
-      models.appendingPathComponent(ModelCatalog.accurate.fileName).path)
+    let config = config(modelPath: models.appendingPathComponent(removedModelFile))
+    XCTAssertNil(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models))
+    XCTAssertFalse(ModelCatalog.hasInstalledModel(config, modelsDirectory: models))
+
+    let inModels = models.appendingPathComponent(ModelCatalog.largeV3.fileName)
+    try touch(inModels)
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), inModels.path)
+
+    let elsewhere = self.config(modelPath: manual.appendingPathComponent(removedModelFile))
+    let nextTo = manual.appendingPathComponent(ModelCatalog.largeV3.fileName)
+    try touch(nextTo)
+    try FileManager.default.removeItem(at: inModels)
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: elsewhere, modelsDirectory: models), nextTo.path)
   }
 }

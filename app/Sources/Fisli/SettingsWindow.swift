@@ -27,14 +27,11 @@ struct SettingsView: View {
 
   @State private var vocabularyText: String
   @State private var replacementsText: String
-  @State private var selectedModelID: String
   @State private var launchAtLogin = LoginItem.isEnabled
   @State private var loginMessage: String?
   @State private var loginNeedsApproval = LoginItem.needsApproval
   @State private var showingHotkeyRecorder = false
 
-  /// Ayarlardaki model katalogda yoksa (elle verilmiş bir dosya) seçicide bu adla görünür
-  private static let customModelID = "custom"
   /// Kısayol seçicisinde "Özel kombinasyon…": seçilince ayar değişmez, kaydedici açılır
   private static let recordHotkeyTag = "kaydet"
 
@@ -44,7 +41,6 @@ struct SettingsView: View {
     self.downloader = downloader
     _vocabularyText = State(initialValue: store.config.vocabulary.joined(separator: "\n"))
     _replacementsText = State(initialValue: store.config.replacements.joined(separator: "\n"))
-    _selectedModelID = State(initialValue: Self.modelID(for: store.config))
   }
 
   var body: some View {
@@ -68,9 +64,6 @@ struct SettingsView: View {
       if Self.lines(from: replacementsText) != rules {
         replacementsText = rules.joined(separator: "\n")
       }
-    }
-    .onChange(of: store.config.modelPath) { _, _ in
-      selectedModelID = Self.modelID(for: store.config)
     }
   }
 
@@ -166,35 +159,35 @@ struct SettingsView: View {
   }
 
   private var modelSection: some View {
-    Section {
-      Picker("Kullanılan model", selection: $selectedModelID) {
-        ForEach(ModelCatalog.all) { model in
-          Text(model.label).tag(model.id)
-        }
-        if ModelCatalog.model(forPath: store.config.modelPath) == nil {
-          Text("Özel: \((store.config.modelPath as NSString).lastPathComponent)")
-            .tag(Self.customModelID)
+    let model = ModelCatalog.largeV3
+    let installed = ModelCatalog.installedPath(of: model, config: store.config)
+    return Section {
+      LabeledContent(model.label) {
+        if installed != nil {
+          Label("Yüklü", systemImage: "checkmark.circle.fill")
+            .foregroundStyle(.green)
+        } else {
+          Text("Yüklü değil").foregroundStyle(.secondary)
         }
       }
-      .pickerStyle(.radioGroup)
-      .onChange(of: selectedModelID) { _, id in select(modelID: id) }
-
-      if let model = selectedModel {
-        LabeledContent(model.detail) {
-          if ModelCatalog.isInstalled(model, config: store.config) {
-            Label("Yüklü", systemImage: "checkmark.circle.fill")
-              .foregroundStyle(.green)
+      if ModelCatalog.model(forPath: store.config.modelPath) == nil {
+        // config.json'da elle verilmiş başka bir model
+        HStack {
+          Text("Kullanılan: \((store.config.modelPath as NSString).lastPathComponent) (config.json)")
+            .foregroundStyle(.secondary)
+          Spacer()
+          if let installed {
+            Button("\(model.title) kullan") { use(installed) }
           }
         }
-        .foregroundStyle(.secondary)
-        if !ModelCatalog.isInstalled(model, config: store.config) {
-          ModelDownloadView(model: model, downloader: downloader)
-        }
+      }
+      if installed == nil {
+        ModelDownloadView(model: model, downloader: downloader)
       }
     } header: {
       Text("Model")
     } footer: {
-      Text("Modeller ~/Library/Application Support/Fisli/models klasörüne iner. Değiştirince bir sonraki dikte yeni modelle yapılır.")
+      Text("Model ~/Library/Application Support/Fisli/models klasörüne iner. Başka bir ggml modeli kullanmak için config.json'daki modelPath'e onun yolunu yaz; bir sonraki dikte o modelle yapılır.")
         .footnoteStyle()
     }
   }
@@ -292,22 +285,11 @@ struct SettingsView: View {
       })
   }
 
-  // MARK: Model seçimi
+  // MARK: Model
 
-  private static func modelID(for config: Config) -> String {
-    ModelCatalog.model(forPath: config.modelPath)?.id ?? customModelID
-  }
-
-  private var selectedModel: ModelInfo? {
-    ModelCatalog.all.first { $0.id == selectedModelID }
-  }
-
-  /// Yüklüyse hemen geçer; değilse ayar değişmez, altta indirme önerilir.
-  /// İndirme bitince ModelDownloader.onInstalled modeli seçer.
-  private func select(modelID: String) {
-    guard let model = ModelCatalog.all.first(where: { $0.id == modelID }),
-      let path = ModelCatalog.installedPath(of: model, config: store.config)
-    else { return }
+  /// Elle verilmiş modelden yüklü large-v3'e döner. İndirme bitince de
+  /// ModelDownloader.onInstalled inen modeli seçer.
+  private func use(_ path: String) {
     store.update { $0.modelPath = (path as NSString).abbreviatingWithTildeInPath }
   }
 

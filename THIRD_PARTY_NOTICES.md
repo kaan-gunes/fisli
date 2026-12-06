@@ -79,6 +79,6 @@ These come with the whisper.cpp source tree at v1.9.5. The two MIT-licensed ones
 - miniaudio (`examples/miniaudio.h`): public domain or MIT No Attribution, David Reid. https://miniaud.io
 - stb_vorbis (`examples/stb_vorbis.c`): public domain or MIT, Sean Barrett. https://github.com/nothings/stb
 
-## Whisper models
+## Whisper model
 
-Model files are not part of this repository or of Fisli.app. On first use the app downloads them from Hugging Face (https://huggingface.co/ggerganov/whisper.cpp): `ggml-large-v3-q5_0.bin` and `ggml-large-v3-turbo-q5_0.bin`. They are OpenAI's Whisper weights (MIT, Copyright (c) 2022 OpenAI, https://github.com/openai/whisper) converted to the ggml format by the whisper.cpp project.
+The model file is not part of this repository or of Fisli.app. On first use the app downloads `ggml-large-v3-q5_0.bin` from Hugging Face (https://huggingface.co/ggerganov/whisper.cpp). The file holds OpenAI's Whisper large-v3 weights (MIT, Copyright (c) 2022 OpenAI, https://github.com/openai/whisper), converted to the ggml format by the whisper.cpp project.

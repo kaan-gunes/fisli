@@ -1,51 +1,42 @@
 import Foundation
 
-/// İndirilebilen whisper.cpp modellerinden biri
-struct ModelInfo: Identifiable, Hashable {
-  let id: String
-  /// Kullanıcıya görünen ad: "Doğru", "Hızlı"
+/// İndirilebilen bir whisper.cpp modeli
+struct ModelInfo: Hashable {
+  /// Kullanıcıya görünen ad, ör. "Whisper large-v3"
   let title: String
-  /// Bir satırlık açıklama
-  let detail: String
   let fileName: String
   /// Bayt cinsinden tam boyut; indirme sonunda da kontrol edilir
   let size: Int64
   let sha256: String
   let url: URL
 
-  /// "Doğru (1,1 GB)"
+  /// "Whisper large-v3 (1,1 GB)"
   var label: String { "\(title) (\(ByteFormat.gigabytes(size)))" }
 }
 
-/// Uygulamanın tanıdığı modeller ve nerede durdukları
+/// Uygulamanın indirdiği model ve nerede durduğu. Tek model var: large-v3 (q5_0). Başka bir ggml
+/// modeli config.json'daki modelPath ile elle verilebilir; katalog onu tanımaz ama kullanılır.
 enum ModelCatalog {
   private static let baseURL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/"
 
-  static let accurate = model(
-    id: "accurate", title: "Doğru", detail: "En iyi sonuç. Varsayılan.",
-    fileName: "ggml-large-v3-q5_0.bin", size: 1_081_140_203,
-    sha256: "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1")
-
-  static let fast = model(
-    id: "fast", title: "Hızlı", detail: "Daha hızlı ve hafif, doğruluğu biraz daha düşük.",
-    fileName: "ggml-large-v3-turbo-q5_0.bin", size: 574_041_195,
-    sha256: "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2")
-
-  static let all = [accurate, fast]
+  static let largeV3 = ModelInfo(
+    title: "Whisper large-v3", fileName: "ggml-large-v3-q5_0.bin", size: 1_081_140_203,
+    sha256: "d75795ecff3f83b5faa89d1900604ad8c780abd5739fae406de19f23ecd98ad1",
+    url: URL(string: baseURL + "ggml-large-v3-q5_0.bin")!)
 
   /// Yeni kurulumlarda modellerin indiği yer
   static let modelsDirectory = Config.directory.appendingPathComponent("models", isDirectory: true)
 
   /// Yeni kurulumun config.json'una yazılan yol
   static var defaultModelPath: String {
-    (modelsDirectory.appendingPathComponent(accurate.fileName).path as NSString)
+    (modelsDirectory.appendingPathComponent(largeV3.fileName).path as NSString)
       .abbreviatingWithTildeInPath
   }
 
-  /// Ayarlardaki model yolu katalogdaki hangi modeli gösteriyor (dosya adına göre)
+  /// Ayarlardaki model yolu katalogdaki modeli mi gösteriyor (dosya adına göre); elle verilmiş
+  /// başka bir dosyaysa nil
   static func model(forPath path: String) -> ModelInfo? {
-    let name = (path as NSString).lastPathComponent
-    return all.first { $0.fileName == name }
+    (path as NSString).lastPathComponent == largeV3.fileName ? largeV3 : nil
   }
 
   /// Model diskte varsa tam yolu. Bakılan yerler: ayarlardaki yol, modeller klasörü
@@ -76,34 +67,22 @@ enum ModelCatalog {
     installedPath(of: model, config: config, modelsDirectory: modelsDirectory) != nil
   }
 
-  /// Kullanılabilir bir model var mı: ayarlardaki dosya ya da katalogdaki modellerden biri
+  /// Kullanılabilir bir model var mı: ayarlardaki dosya ya da katalogdaki model
   static func hasInstalledModel(
     _ config: Config, modelsDirectory: URL = ModelCatalog.modelsDirectory
   ) -> Bool {
     anyInstalledPath(for: config, modelsDirectory: modelsDirectory) != nil
   }
 
-  /// Önce ayarlardaki dosya, yoksa katalog sırasıyla ilk yüklü model
+  /// Önce ayarlardaki dosya (elle verilmiş bir model de olabilir), yoksa yüklü large-v3.
+  /// Ayarlardaki dosya silinmişse (ör. eski sürümün ikinci modeli) ConfigStore buna geçer.
   static func anyInstalledPath(
     for config: Config, modelsDirectory: URL = ModelCatalog.modelsDirectory
   ) -> String? {
     if FileManager.default.fileExists(atPath: config.expandedModelPath) {
       return config.expandedModelPath
     }
-    for model in all {
-      if let path = installedPath(of: model, config: config, modelsDirectory: modelsDirectory) {
-        return path
-      }
-    }
-    return nil
-  }
-
-  private static func model(
-    id: String, title: String, detail: String, fileName: String, size: Int64, sha256: String
-  ) -> ModelInfo {
-    ModelInfo(
-      id: id, title: title, detail: detail, fileName: fileName, size: size, sha256: sha256,
-      url: URL(string: baseURL + fileName)!)
+    return installedPath(of: largeV3, config: config, modelsDirectory: modelsDirectory)
   }
 }
 
