@@ -4,6 +4,8 @@
 
 Fisli, Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
 
+Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
+
 ## Ne yapıyor
 
 - Konuşma tanıma Mac'in içinde, [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ile M serisi GPU'da (Metal) çalışır. Hesap, abonelik ya da API anahtarı yok.
