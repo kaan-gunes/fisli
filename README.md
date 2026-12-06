@@ -1,8 +1,8 @@
 # Fisli
 
-> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold Control+Option, speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine.
+> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold fn+Control+Option (or a combination you pick in Settings), speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine.
 
-Fisli, Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. Control+Option'a (⌃⌥) basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır.
+Fisli, Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
 
 ## Ne yapıyor
 
@@ -67,11 +67,11 @@ Sertifikanın adı farklıysa `FISLI_SIGN_ID=<ad>` ile verilebilir. Bu imza yaln
 
 ## Kullanım
 
-⌃⌥'ya basılı tut, konuş, bırak. Basılıyken ekranın altında küçük bir gösterge çıkar; mikrofon yalnız bu sırada açık. 0,4 saniyeden kısa basışlar yok sayılır. Kısayol basılıyken başka bir tuşa basılırsa (⌃⌥+ok gibi) kayıt iptal olur, böylece normal kısayollar bozulmaz.
+fn, ⌃ ve ⌥ tuşlarını birlikte basılı tut, konuş, bırak. Basma sırası fark etmez; üçünden biri bırakılınca kayıt biter. Basılıyken ekranın altında küçük bir gösterge çıkar; mikrofon yalnız bu sırada açık. 0,4 saniyeden kısa basışlar yok sayılır. Kısayol basılıyken başka bir tuşa ya da değiştiriciye basılırsa (ok tuşu ya da ⌘ gibi) kayıt iptal olur, böylece normal kısayollar bozulmaz.
 
 Ayarlar menüden açılır (⌘,):
 
-- **Kısayol:** ⌃⌥, sağ ⌘, sağ ⌥ ya da fn.
+- **Kısayol:** fn ⌃ ⌥ (varsayılan), ⌃⌥, sağ ⌘, sağ ⌥, fn ya da "Özel kombinasyon…" ile kaydettiğin kendi kombinasyonun. Kombinasyon fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından oluşur; harf ya da boşluk gibi tuşlar giremez.
 - **Sözlük:** Sık kullanılan adlar ve terimler, her satıra bir tane. Whisper'a ipucu olarak gider.
 - **Düzeltmeler:** `yanlış → doğru` biçiminde kurallar. Yalnız kelimenin tamamı değişir, arkasındaki Türkçe ek korunur.
 - **Model:** Doğru (large-v3 q5_0, 1,1 GB) ya da Hızlı (large-v3-turbo q5_0, 0,6 GB).

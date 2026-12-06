@@ -10,6 +10,8 @@ final class SettingsWindowController {
     }
     // config.json elle düzenlenip pencereye dönülünce yeni değerler görünsün
     host.onBecomeKey = { ConfigStore.shared.reloadIfChangedOnDisk() }
+    // Pencere kapanınca kaydedici dinlemeyi bırakır, bas-konuş kısayolu yeniden çalışır
+    host.onClose = { HotkeyRecorder.shared.reset() }
     return host
   }()
 
@@ -29,9 +31,12 @@ struct SettingsView: View {
   @State private var launchAtLogin = LoginItem.isEnabled
   @State private var loginMessage: String?
   @State private var loginNeedsApproval = LoginItem.needsApproval
+  @State private var showingHotkeyRecorder = false
 
   /// Ayarlardaki model katalogda yoksa (elle verilmiş bir dosya) seçicide bu adla görünür
   private static let customModelID = "custom"
+  /// Kısayol seçicisinde "Özel kombinasyon…": seçilince ayar değişmez, kaydedici açılır
+  private static let recordHotkeyTag = "kaydet"
 
   /// Pencere her açılışta yeniden kurulduğu için başlangıç değerleri güncel ayarlardan gelir
   init(store: ConfigStore, downloader: ModelDownloader) {
@@ -73,18 +78,39 @@ struct SettingsView: View {
 
   private var hotkeySection: some View {
     Section {
-      Picker("Basılı tutulacak tuş", selection: store.binding(\.selectedHotkey)) {
-        ForEach(Hotkey.allCases) { hotkey in
-          Text(hotkey.label).tag(hotkey)
+      Picker("Basılı tutulacak tuş", selection: hotkeyChoice) {
+        ForEach(Hotkey.presets) { hotkey in
+          Text(hotkey.label).tag(hotkey.rawValue)
         }
+        let current = store.config.selectedHotkey
+        if !current.isPreset {
+          Text("Özel: \(current.symbols)").tag(current.rawValue)
+        }
+        Text("Özel kombinasyon…").tag(Self.recordHotkeyTag)
+      }
+      if showingHotkeyRecorder {
+        HotkeyRecorderView(
+          recorder: .shared,
+          onRecorded: { hotkey in
+            store.update { $0.selectedHotkey = hotkey }
+            showingHotkeyRecorder = false
+          },
+          onCancel: { showingHotkeyRecorder = false })
       }
     } header: {
       Text("Kısayol")
     } footer: {
-      if let note = store.config.selectedHotkey.note {
-        Text(note)
-          .footnoteStyle()
+      VStack(alignment: .leading, spacing: 4) {
+        Text("Tuşların hepsi basılıyken dinler, biri bırakılınca yazar.")
+        if showingHotkeyRecorder {
+          Text("fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından istediğin kadarını birlikte seçebilirsin. Tek tuşta "
+            + "sağ ⌘, sağ ⌥, sağ ⌃ ya da fn olur.")
+        }
+        if let note = store.config.selectedHotkey.note {
+          Text(note)
+        }
       }
+      .footnoteStyle()
     }
   }
 
@@ -223,6 +249,23 @@ struct SettingsView: View {
   }
 
   // MARK: Bağlantılar
+
+  /// Hazır seçenekler ve kayıtlı özel kombinasyon config'teki değerle seçilir
+  private var hotkeyChoice: Binding<String> {
+    Binding(
+      get: { store.config.selectedHotkey.rawValue },
+      set: { tag in
+        if tag == Self.recordHotkeyTag {
+          showingHotkeyRecorder = true
+          return
+        }
+        HotkeyRecorder.shared.reset()
+        showingHotkeyRecorder = false
+        if let hotkey = Hotkey(rawValue: tag) {
+          store.update { $0.selectedHotkey = hotkey }
+        }
+      })
+  }
 
   private var idleMinutes: Binding<Int> {
     Binding(

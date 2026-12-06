@@ -15,15 +15,15 @@ final class ConfigTests: FisliTestCase {
     let config = Config.defaults
     XCTAssertEqual(config.language, "tr")
     XCTAssertEqual(config.idleMinutes, 10)
-    XCTAssertEqual(config.hotkey, "ctrl+option")
-    XCTAssertEqual(config.selectedHotkey, .controlOption)
+    XCTAssertEqual(config.hotkey, "fn+ctrl+option")
+    XCTAssertEqual(config.selectedHotkey, .fnControlOption)
     XCTAssertNil(config.serverPath)
     XCTAssertEqual(config.modelPath, ModelCatalog.defaultModelPath)
     XCTAssertTrue(config.vocabulary.contains("Slack"))
   }
 
   func testOldFileWithoutHotkey() throws {
-    // Kısayol ayarı gelmeden önceki sürümün yazdığı dosya
+    // Kısayol ayarı gelmeden önceki sürümün yazdığı dosya: eksik alan varsayılanla dolar
     let config = try decode(
       """
       {
@@ -33,8 +33,8 @@ final class ConfigTests: FisliTestCase {
         "vocabulary" : ["Deniz", "Fisli"]
       }
       """)
-    XCTAssertEqual(config.hotkey, "ctrl+option")
-    XCTAssertEqual(config.selectedHotkey, .controlOption)
+    XCTAssertEqual(config.hotkey, "fn+ctrl+option")
+    XCTAssertEqual(config.selectedHotkey, .fnControlOption)
     XCTAssertEqual(config.idleMinutes, 5)
     XCTAssertEqual(config.vocabulary, ["Deniz", "Fisli"])
     XCTAssertEqual(config.replacements, [])
@@ -85,17 +85,41 @@ final class ConfigTests: FisliTestCase {
   }
 
   func testHotkeyParsing() {
-    XCTAssertEqual(Hotkey(config: nil), .controlOption)
-    XCTAssertEqual(Hotkey(config: ""), .controlOption)
-    XCTAssertEqual(Hotkey(config: "bilinmeyen"), .controlOption)
+    XCTAssertEqual(Hotkey(config: nil), .fnControlOption)
+    XCTAssertEqual(Hotkey(config: ""), .fnControlOption)
+    XCTAssertEqual(Hotkey(config: "bilinmeyen"), .fnControlOption)
     XCTAssertEqual(Hotkey(config: "RIGHT-COMMAND"), .rightCommand)
     XCTAssertEqual(Hotkey(config: "right-option"), .rightOption)
     XCTAssertEqual(Hotkey(config: "Fn"), .fn)
     var config = Config.defaults
     config.hotkey = "saçma"
-    XCTAssertEqual(config.selectedHotkey, .controlOption)
+    XCTAssertEqual(config.selectedHotkey, .fnControlOption)
     config.selectedHotkey = .fn
     XCTAssertEqual(config.hotkey, "fn")
+    config.selectedHotkey = Hotkey([.shift, .command])
+    XCTAssertEqual(config.hotkey, "shift+command")
+  }
+
+  func testOldHotkeyValuesStillRead() throws {
+    // Önceki sürümlerin yazdığı dört değer aynı kısayol olarak okunur, yazınca da aynı kalır
+    let old: [String: Hotkey] = [
+      "ctrl+option": .controlOption, "right-command": .rightCommand,
+      "right-option": .rightOption, "fn": .fn,
+    ]
+    for (value, hotkey) in old {
+      let config = try decode(#"{ "hotkey": "\#(value)" }"#)
+      XCTAssertEqual(config.selectedHotkey, hotkey, value)
+      XCTAssertEqual(hotkey.rawValue, value)
+    }
+  }
+
+  func testCustomHotkeySurvivesSaving() throws {
+    var config = Config.defaults
+    config.selectedHotkey = Hotkey([.fn, .control, .option, .shift])
+    let data = try JSONEncoder().encode(config)
+    let read = try JSONDecoder().decode(Config.self, from: data)
+    XCTAssertEqual(read.hotkey, "fn+ctrl+option+shift")
+    XCTAssertEqual(read.selectedHotkey, Hotkey([.fn, .control, .option, .shift]))
   }
 
   func testPrompt() {

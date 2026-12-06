@@ -4,12 +4,12 @@ Nasıl çalıştığı, ayarlar ve config.json, modeller, geliştirme araçları
 
 ## Nasıl çalışıyor
 
-1. **⌃⌥ basılı:** Ekranın altında küçük bir gösterge belirir, mikrofon açılır. Model uyuyorsa bu sırada uyanır (large-v3 ile yaklaşık 0,7 sn). Mikrofon yalnız kısayol basılıyken açık; boştayken ses motoru kapalı mikrofonla hazır bekler, böylece kayıt daha çabuk başlar ve ilk hece kaybolmaz. Bluetooth kulaklıkta bu hazırlık yapılmaz, kulaklık boşuna görüşme moduna geçmesin.
-2. **⌃⌥ bırakıldı:** Ses whisper.cpp'ye (Metal, M serisi GPU) gider. Dil Türkçe; Whisper her adımda 5 adayı birlikte tartar (beam search). İpucu olarak sırayla kişisel sözlük, İngilizce terimleri Türkçe ekleriyle kullanan üç doğal cümle ("GitHub'a push'ladım" gibi) ve karışık konuşma örneği verilir. whisper.cpp ipucunun yalnız son 223 jetonunu tutar, fazlasını baştan, yani sözlükten keser. Bu yüzden sözlük uzadıkça ipucu kısalır: liste virgüllerle birlikte yaklaşık 160 harfi geçince üç doğal cümleden yalnız sonuncusu kalır, 300 harfi geçince o da çıkar. Terimler hep gider, ama liste yaklaşık 530 harfi (60-70 terim) geçerse whisper.cpp baştakileri keser.
+1. **Kısayol basılı:** Varsayılan kısayolda fn, ⌃ ve ⌥ birlikte basılı tutulur. Ekranın altında küçük bir gösterge belirir, mikrofon açılır. Model uyuyorsa bu sırada uyanır (large-v3 ile yaklaşık 0,7 sn). Mikrofon yalnız kısayol basılıyken açık; boştayken ses motoru kapalı mikrofonla hazır bekler, böylece kayıt daha çabuk başlar ve ilk hece kaybolmaz. Bluetooth kulaklıkta bu hazırlık yapılmaz, kulaklık boşuna görüşme moduna geçmesin.
+2. **Tuşlardan biri bırakıldı:** Ses whisper.cpp'ye (Metal, M serisi GPU) gider. Dil Türkçe; Whisper her adımda 5 adayı birlikte tartar (beam search). İpucu olarak sırayla kişisel sözlük, İngilizce terimleri Türkçe ekleriyle kullanan üç doğal cümle ("GitHub'a push'ladım" gibi) ve karışık konuşma örneği verilir. whisper.cpp ipucunun yalnız son 223 jetonunu tutar, fazlasını baştan, yani sözlükten keser. Bu yüzden sözlük uzadıkça ipucu kısalır: liste virgüllerle birlikte yaklaşık 160 harfi geçince üç doğal cümleden yalnız sonuncusu kalır, 300 harfi geçince o da çıkar. Terimler hep gider, ama liste yaklaşık 530 harfi (60-70 terim) geçerse whisper.cpp baştakileri keser.
 3. **Yazma:** Önce Ayarlar'daki düzeltmeler uygulanır ("Git Hub" → "GitHub" gibi). Metin panoya konup Cmd+V gönderilir, sonra pano eski hâline döner. Cmd+V klavye düzenine göre gönderilir; Türkçe F ya da Dvorak'ta da doğru tuşa basılır.
 4. **Uyku:** 10 dakika (Ayarlar'dan değişir) kullanılmazsa model bellekten atılır. Uygulama uyurken yaklaşık 75 MB bellek, %0 işlemci kullanır.
 
-Kısayol basılıyken başka bir tuşa ya da değiştiriciye basılırsa (⌃⌥+ok, ⌃⌥⌘ gibi) kayıt iptal olur; normal kısayolların bozulmaz. 0,4 saniyeden kısa basışlar yok sayılır.
+Kısayol basılıyken başka bir tuşa ya da kısayolda olmayan bir değiştiriciye basılırsa (fn ⌃ ⌥ ile ok tuşu ya da ⌘ gibi) kayıt iptal olur; normal kısayolların bozulmaz. Başka bir değiştirici zaten basılıyken kayıt hiç başlamaz. 0,4 saniyeden kısa basışlar yok sayılır.
 
 ## İlk açılış: Kurulum
 
@@ -26,7 +26,10 @@ Giriş İzleme izni gerekmez: Erişilebilirlik kısayolu dinlemeye de yetiyor.
 
 Menüden "Ayarlar…" (⌘,). Fisli zaten açıkken uygulamayı Finder'dan yeniden açarsan da bu pencere gelir. Her değişiklik hemen geçerli olur ve `~/Library/Application Support/Fisli/config.json` dosyasına yazılır:
 
-- **Kısayol:** ⌃⌥ (varsayılan), sağ ⌘, sağ ⌥ ya da fn. Değişince yeni tuş hemen dinlenir. Sağ ⌥, Türkçe klavyede @ gibi işaretlerle çakışabilir. fn seçersen Sistem Ayarları → Klavye → "🌐 tuşuna basınca" seçeneğini **Hiçbir şey yapma** yap; yoksa fn emoji penceresini de açar.
+- **Kısayol:** fn ⌃ ⌥ (varsayılan), ⌃⌥, sağ ⌘, sağ ⌥, fn ya da **Özel kombinasyon…**. Değişince yeni kısayol hemen dinlenir, uygulamayı yeniden açmak gerekmez. Sağ ⌥, Türkçe klavyede @ gibi işaretlerle çakışabilir. Tek başına fn seçersen Sistem Ayarları → Klavye → "🌐 tuşuna basınca" seçeneğini **Hiçbir şey yapma** yap; yoksa fn emoji penceresini de açar.
+  - **Özel kombinasyon…** seçilince altta bir kaydedici açılır: **Kaydet**'e bas, tuşları birlikte basılı tut, bırak. İlk tuş bırakılmadan önce basılı olanlar kaydedilir; **Vazgeç** ya da esc ayarı değiştirmeden kapatır. Kaydedici dinlerken bas-konuş kısayolu durur.
+  - fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından istediğin kadarı birlikte olur. Birden çok tuşta sağ/sol fark etmez. Tek tuşta yalnız sağ ⌘, sağ ⌥, sağ ⌃ ya da fn olur: sol ⌘, ⌥ ve ⌃ başka kısayollarda sürekli basılıyor, tek başına ⇧ de büyük harf yazarken.
+  - Harf, rakam ya da boşluk gibi tuşlar (⌥Space gibi) kombinasyona giremez. Fisli tuş olaylarını yalnız okur, yutamaz; basılı tutulan tuş öndeki uygulamaya yazılırdı.
 - **Sözlük:** Her satıra bir terim (sık kullandığın adlar, ürünler). Bir sonraki diktede Whisper'a ipucu olur. Liste uzadıkça altında bir not çıkar: önce örnek cümlelerden yalnız birinin kullanıldığını, sonra örnek cümlelerin kapandığını (turuncu), liste çok uzunsa Whisper'ın baştaki terimleri görmediğini (kırmızı) söyler ve yaklaşık kaç harf silmen gerektiğini yazar (bkz. Nasıl çalışıyor).
 - **Düzeltmeler:** Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için. Her satıra bir düzeltme: `Git Hub → GitHub`; ok yerine `->` da yazabilirsin. Büyük/küçük harf fark etmez; İ/i ve I/ı Türkçedeki gibi eşleşir, büyük I İngilizce kelimeler için i'ye de uyar. Yalnız kelimenin tamamı değişir: `Base → Supabase` kuralı "Firebase" ve "Basecamp" kelimelerine dokunmaz. Arkasındaki kesme ve ek de kalır: "Git Hub'a" → "GitHub'a". Kurallar çakışırsa uzun olan kazanır. Düzenli ifade yok, yazdığın metin aynen aranır. Okunamayan satırlar (okun bir yanı boşsa) yok sayılır ve altta kaç tane olduğu yazar.
 - **Model:** Doğru ya da Hızlı. Seçtiğin model yüklü değilse orada indirebilirsin. Değiştirince model bellekten atılır, bir sonraki dikte yeni modelle yapılır.
@@ -43,7 +46,7 @@ Ayarlar penceresindeki "config.json'u aç" düğmesiyle açılır. Elle yaptığ
 | `vocabulary` | Slack, Notion, Figma… | Sık kullandığın adlar; Whisper'a ipucu olur |
 | `replacements` | boş | Düzeltmeler, her biri bir satır: `"Git Hub → GitHub"` |
 | `language` | `tr` | Dil tespitini atlar |
-| `hotkey` | `ctrl+option` | `ctrl+option`, `right-command`, `right-option` ya da `fn` |
+| `hotkey` | `fn+ctrl+option` | `+` ile birleşen tuş adları: `fn`, `ctrl`, `option`, `shift`, `command`. `right-` öneki yalnız sağdaki tuşu sayar (`right-command`). Sıra ve büyük/küçük harf fark etmez. Eski sürümlerin yazdığı `ctrl+option`, `right-command`, `right-option` ve `fn` aynen okunur. Geçersiz bir değerde varsayılan kullanılır |
 | `idleMinutes` | `10` | Model kaç dakika boşta kalınca uyusun |
 | `serverPath` | boş | whisper-server'ın yolu. Boşsa uygulamanın içindeki, uygulama paketi yoksa (`swift build` çıktısı) depo kökündeki `bin/whisper-server` kullanılır |
 

@@ -42,6 +42,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       .receive(on: DispatchQueue.main)
       .sink { [weak self] _ in self?.refreshStatus() }
       .store(in: &subscriptions)
+    // Ayarlar'da yeni kısayol kaydedilirken bas-konuş durur: denerken dikte başlamasın
+    HotkeyRecorder.shared.$isListening
+      .removeDuplicates()
+      .sink { [weak self] listening in self?.hotkeyMonitor.isPaused = listening }
+      .store(in: &subscriptions)
 
     startHotkey()
     if SetupWindowController.isNeeded(store.config) {

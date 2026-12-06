@@ -15,7 +15,9 @@ struct Config: Codable, Equatable {
   var replacements: [String]
   /// Son kullanımdan bu kadar dakika sonra model bellekten atılır
   var idleMinutes: Double
-  /// Bas-konuş kısayolu: "ctrl+option" (varsayılan), "right-command", "right-option", "fn"
+  /// Bas-konuş kısayolu: + ile birleşen tuş adları (fn, ctrl, option, shift, command); "right-"
+  /// öneki yalnız sağdaki tuşu sayar. Varsayılan "fn+ctrl+option"; eski sürümlerin yazdığı
+  /// "ctrl+option", "right-command", "right-option" ve "fn" aynen okunur. Bkz. Hotkey
   var hotkey: String?
 
   static let directory = FileManager.default.urls(
@@ -33,7 +35,7 @@ struct Config: Codable, Equatable {
     ],
     replacements: [],
     idleMinutes: 10,
-    hotkey: Hotkey.controlOption.rawValue
+    hotkey: Hotkey.standard.rawValue
   )
 
   /// Uyku süresi için ayarlar penceresinin izin verdiği aralık (dakika)

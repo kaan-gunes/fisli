@@ -152,8 +152,93 @@ final class HotkeyStateMachineTests: FisliTestCase {
   }
 
   func testOtherHotkeysIgnoreControlOption() {
-    for hotkey in [Hotkey.rightCommand, .rightOption, .fn] {
+    for hotkey in [Hotkey.rightCommand, .rightOption, .fn, .fnControlOption] {
       XCTAssertEqual(run(hotkey, [.flags(controlOption), .flags(none)]), [nil, nil], hotkey.rawValue)
     }
+  }
+
+  // MARK: fn ⌃ ⌥ (varsayılan)
+
+  private let fnControlOption: CGEventFlags = [.maskSecondaryFn, .maskControl, .maskAlternate]
+
+  func testThreeKeysStartOnlyWhenAllHeldInAnyOrder() {
+    let keys: [CGEventFlags] = [.maskSecondaryFn, .maskControl, .maskAlternate]
+    let orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]
+    for order in orders {
+      let first = keys[order[0]]
+      let second = first.union(keys[order[1]])
+      XCTAssertEqual(
+        run(.fnControlOption, [.flags(first), .flags(second), .flags(fnControlOption), .flags(none)]),
+        [nil, nil, .press, .release], "\(order)")
+    }
+  }
+
+  func testThreeKeysStopWhenAnyIsLetGo() {
+    for key in [CGEventFlags.maskSecondaryFn, .maskControl, .maskAlternate] {
+      let rest = fnControlOption.subtracting(key)
+      XCTAssertEqual(
+        run(.fnControlOption, [.flags(fnControlOption), .flags(rest), .flags(none)]),
+        [.press, .release, nil], "\(key)")
+    }
+  }
+
+  func testThreeKeysPressAgainAfterOneIsLetGo() {
+    // Biri bırakılıp yeniden basılınca yeni bir kayıt başlar (⌃⌥'daki gibi)
+    let rest = fnControlOption.subtracting(.maskSecondaryFn)
+    XCTAssertEqual(
+      run(.fnControlOption, [.flags(fnControlOption), .flags(rest), .flags(fnControlOption), .flags(none)]),
+      [.press, .release, .press, .release])
+  }
+
+  func testThreeKeysCancelLikeControlOption() {
+    // Tuşa basınca bir kez iptal, bırakınca yazılmaz
+    XCTAssertEqual(
+      run(.fnControlOption, [.flags(fnControlOption), .key, .key, .flags(control), .flags(none)]),
+      [.press, .cancel, nil, nil, nil])
+    // Fazladan ⌘ ya da ⇧: iptal
+    XCTAssertEqual(
+      run(
+        .fnControlOption,
+        [.flags(fnControlOption), .flags(fnControlOption.union(.maskCommand)), .flags(none)]),
+      [.press, .cancel, nil])
+    // ⇧ zaten basılıyken hiç başlamaz
+    XCTAssertEqual(
+      run(.fnControlOption, [.flags(fnControlOption.union(.maskShift)), .flags(none)]), [nil, nil])
+    // Kısayol basılı değilken tuşa basmak bir şey yapmaz (ör. fn ⌃ ile ok tuşu)
+    XCTAssertEqual(
+      run(.fnControlOption, [.flags([.maskSecondaryFn, .maskControl]), .key, .flags(none)]),
+      [nil, nil, nil])
+    XCTAssertEqual(run(.fnControlOption, [.flags(fnControlOption), .stop]), [.press, .cancel])
+  }
+
+  func testControlOptionIgnoresFnControlOption() {
+    // Eski ⌃⌥ seçiliyse fn fazladan değiştiricidir: üçlü basış başlatmaz
+    XCTAssertEqual(run(.controlOption, [.flags(fnControlOption), .flags(none)]), [nil, nil])
+  }
+
+  // MARK: Özel kombinasyonlar
+
+  func testCustomCombination() {
+    let shiftCommand = Hotkey([.shift, .command])
+    let held: CGEventFlags = [.maskShift, .maskCommand]
+    XCTAssertEqual(
+      run(shiftCommand, [.flags(.maskCommand), .flags(held), .flags(.maskShift), .flags(none)]),
+      [nil, .press, .release, nil])
+    XCTAssertEqual(
+      run(shiftCommand, [.flags(held), .flags(held.union(.maskAlternate)), .flags(none)]),
+      [.press, .cancel, nil])
+    // Taraf fark etmez: sağ ⇧ ile sol ⌘ da olur
+    let rightShiftLeftCommand = CGEventFlags(rawValue: held.rawValue | 0x04 | 0x08)
+    XCTAssertEqual(run(shiftCommand, [.flags(rightShiftLeftCommand), .flags(none)]), [.press, .release])
+  }
+
+  func testRightControl() {
+    let rightControl = Hotkey(rawValue: "right-ctrl")
+    XCTAssertNotNil(rightControl)
+    guard let rightControl else { return }
+    let right = CGEventFlags(rawValue: CGEventFlags.maskControl.rawValue | 0x2000)
+    let left = CGEventFlags(rawValue: CGEventFlags.maskControl.rawValue | 0x01)
+    XCTAssertEqual(run(rightControl, [.flags(right), .flags(none)]), [.press, .release])
+    XCTAssertEqual(run(rightControl, [.flags(left), .flags(none)]), [nil, nil])
   }
 }
