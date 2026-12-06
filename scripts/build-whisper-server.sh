@@ -52,7 +52,24 @@ if [[ "$HEAD_TAG" != "$VERSION" ]]; then
   exit 1
 fi
 
-cmake -S "$SRC" -B "$BUILD" \
+# Derleme klasörünün yolu whisper-server'a girmesin. ggml'in assert iletilerindeki __FILE__ ve
+# hata ayıklama bilgisi kaynak klasörü yerine "whisper.cpp/ggml/..." gösterir. ggml-metal'in .m
+# dosyaları CMake'te OBJC açıksa CMAKE_OBJC_FLAGS'ten, kapalıysa CMAKE_C_FLAGS'ten bayrak alır;
+# ikisi de verilir (kullanılmayan için CMake yalnız uyarı yazar). CMake bayrakları boşlukla
+# böldüğü için klasör yolunda boşluk varsa bu adım atlanır.
+SRC="$(cd "$SRC" && pwd)"
+BUILD="$SRC/build"
+PREFIX_MAP=()
+if [[ "$SRC" == *" "* ]]; then
+  echo "Uyarı: \"$SRC\" yolunda boşluk var; bu yol whisper-server'ın içine girecek." >&2
+  echo "  Boşluksuz bir klasör için WHISPER_CPP_DIR=<yol> ver." >&2
+else
+  MAP="-ffile-prefix-map=$SRC=whisper.cpp"
+  PREFIX_MAP=(-DCMAKE_C_FLAGS="$MAP" -DCMAKE_CXX_FLAGS="$MAP" -DCMAKE_OBJC_FLAGS="$MAP")
+fi
+
+# ${PREFIX_MAP[@]+...}: macOS'in bash 3.2'si set -u altında boş diziyi tanımsız sayıyor
+cmake -S "$SRC" -B "$BUILD" ${PREFIX_MAP[@]+"${PREFIX_MAP[@]}"} \
   -DWHISPER_BUILD_TESTS=OFF \
   -DWHISPER_BUILD_EXAMPLES=ON \
   -DWHISPER_BUILD_SERVER=ON \

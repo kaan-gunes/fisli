@@ -1,8 +1,8 @@
 # Fisli
 
-> **English:** Fisli (working name) is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold Control+Option, speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine.
+> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold Control+Option, speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine.
 
-Fisli (çalışma adı), Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. Control+Option'a (⌃⌥) basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır.
+Fisli, Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. Control+Option'a (⌃⌥) basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır.
 
 ## Ne yapıyor
 

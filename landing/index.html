@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  PRODUCT NAME (working name, not final)
+  PRODUCT NAME
   The name "Fisli" appears ONLY in this file, always as the bare token Fisli.
   It never carries a Turkish case suffix after an apostrophe, so a rename
   needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css and main.js contain no product name.
@@ -15,9 +15,10 @@
   lives in this file. For an English version, copy this file to en/index.html,
   translate it, and point both files at the same styles.css and main.js.
 
-  PLACEHOLDER LINKS
-  Every link that is not live yet has href="#" and a data-placeholder attribute
-  (download, github). Search for data-placeholder before launch.
+  LINKS
+  GitHub links point to https://github.com/kaan-gunes/fisli, download buttons to
+  its Releases page. A link that is not live yet can use href="#" with a
+  data-placeholder attribute; main.js then keeps it from navigating.
 -->
 <html lang="tr">
 <head>
@@ -62,12 +63,10 @@
         <li><a href="#sss">SSS</a></li>
       </ul>
       <div class="nav-actions">
-        <!-- TODO(link): GitHub repo URL is not live yet -->
-        <a class="icon-link" href="#" data-placeholder="github" aria-label="GitHub deposu">
+        <a class="icon-link" href="https://github.com/kaan-gunes/fisli" aria-label="GitHub deposu">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
-        <!-- TODO(link): download URL is not live yet -->
-        <a class="btn btn-primary btn-small" href="#" data-placeholder="download">İndir</a>
+        <a class="btn btn-primary btn-small" href="https://github.com/kaan-gunes/fisli/releases">İndir</a>
       </div>
     </nav>
   </header>
@@ -80,13 +79,11 @@
         <h1 id="hero-title">Nasıl konuşuyorsan <span class="accent-word">öyle</span> yazılsın.</h1>
         <p class="lede">Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te dikte. “Meeting” meeting diye, “toplantı” toplantı diye yazılıyor. İnternet gerekmiyor, ses Mac’inden hiç çıkmıyor.</p>
         <div class="cta-row">
-          <!-- TODO(link): download URL is not live yet -->
-          <a class="btn btn-primary" href="#" data-placeholder="download">
+          <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Mac için indir
           </a>
-          <!-- TODO(link): GitHub repo URL is not live yet -->
-          <a class="btn btn-secondary" href="#" data-placeholder="github">GitHub’da gör</a>
+          <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">GitHub’da gör</a>
         </div>
         <p class="fine"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
       </div>
@@ -287,8 +284,7 @@
               <h3>Açık kaynak, MIT lisanslı</h3>
               <p>Kodun tamamı açık. Okuyabilir, değiştirebilir, kendin derleyebilirsin. Konuşma tanıma tarafında whisper.cpp var.</p>
             </div>
-            <!-- TODO(link): GitHub repo URL is not live yet -->
-            <a class="btn btn-secondary" href="#" data-placeholder="github">Koda bak</a>
+            <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">Koda bak</a>
           </article>
         </div>
       </div>
@@ -398,13 +394,11 @@
         <h2 id="cta-title">Meeting’den önce bir dene.</h2>
         <p>Ücretsiz, açık kaynak ve internetsiz. Apple Silicon işlemcili bir Mac ve macOS 14 yeterli.</p>
         <div class="cta-row">
-          <!-- TODO(link): download URL is not live yet -->
-          <a class="btn btn-primary" href="#" data-placeholder="download">
+          <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
             <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             Mac için indir
           </a>
-          <!-- TODO(link): GitHub repo URL is not live yet -->
-          <a class="btn btn-secondary" href="#" data-placeholder="github">GitHub’da gör</a>
+          <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">GitHub’da gör</a>
         </div>
         <p class="fine">İlk açılışta konuşma modeli bir kez iniyor (1,1 GB ya da 0,6 GB). Windows sürümü yakında.</p>
       </div>
@@ -430,10 +424,8 @@
       <div>
         <h2 class="footer-title">Bağlantılar</h2>
         <ul class="footer-links">
-          <!-- TODO(link): GitHub repo URL is not live yet -->
-          <li><a href="#" data-placeholder="github">GitHub</a></li>
-          <!-- TODO(link): download URL is not live yet -->
-          <li><a href="#" data-placeholder="download">Mac için indir</a></li>
+          <li><a href="https://github.com/kaan-gunes/fisli">GitHub</a></li>
+          <li><a href="https://github.com/kaan-gunes/fisli/releases">Mac için indir</a></li>
           <li><a href="https://opensource.org/license/mit">MIT lisansı</a></li>
         </ul>
       </div>
