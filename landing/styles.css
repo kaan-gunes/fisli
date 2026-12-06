@@ -36,7 +36,7 @@
   --font-mono: "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --gutter: 24px;
-  --header-h: 68px;
+  --header-h: 64px;
   --ease-out: cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -45,7 +45,7 @@
 }
 
 @media (min-width: 1024px) {
-  :root { --gutter: 40px; --header-h: 92px; }
+  :root { --gutter: 40px; --header-h: 76px; }
 }
 
 /* ---------- Base ---------- */
@@ -244,7 +244,7 @@ section[id] { scroll-margin-top: 72px; }
   transition: height .3s var(--ease-out);
 }
 
-.site-header.is-scrolled .nav { height: 68px; }
+.site-header.is-scrolled .nav { height: 64px; }
 
 .brand {
   display: inline-flex;
@@ -384,21 +384,38 @@ h3 { font-weight: 600; }
 }
 
 /* ==========================================================================
-   Hero: sky, sun, horizon, ground
+   Hero: an inset panel that opens onto the sunset. The copy stands in the
+   evening sky, the sun sits on the horizon below it, the grid runs toward
+   the viewer, and the demo window rises out of the panel's bottom edge.
    ========================================================================== */
 .hero {
-  --sun-w: 470px;
-  --hx: 80%;
+  --sun-w: 250px;
+  --sun-show: .64;        /* share of the disc above the horizon */
+  --hx: 50%;
+  --panel-inset: 8px;
+  --panel-radius: 22px;
+  --ground-band: 64px;    /* grid seen between the horizon and the demo */
+  --demo-overlap: 150px;  /* how much of the demo window sits inside the panel */
+  position: relative;
+  padding: var(--header-h) var(--panel-inset) 0;
+}
+
+.hero-panel {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgb(255 178 91 / .13);
+  border-radius: var(--panel-radius);
   background: var(--night);
 }
 
 .hero-sky {
   position: relative;
-  overflow: hidden;
-  padding-top: 112px;
-  background: linear-gradient(180deg, #150A0E 0%, #2A1016 55%, var(--red) 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+  background: linear-gradient(180deg, #1F0C13 0%, #2C1118 45%, var(--red) 100%);
 }
 
 .sky-dim {
@@ -410,25 +427,46 @@ h3 { font-weight: 600; }
   pointer-events: none;
 }
 
-.hero-layout {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
+/* Stacking inside the panel: haze (0) < evening dim (1) < sun (2) < copy (3).
+   The sun stage itself has no z-index so the dim can sit between them. */
 .hero-copy {
   position: relative;
   z-index: 3;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
 }
 
-.hero h1 { margin: 16px 0 20px; }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid rgb(255 178 91 / .3);
+  border-radius: 999px;
+  background: rgb(20 10 12 / .6);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--sun-2);
+}
+
+.badge-extra { color: var(--text-2); white-space: nowrap; }
+.badge-sep { margin-right: 4px; color: var(--text-3); }
+
+.mark-20 { width: 20px; height: 20px; }
+
+.hero h1 {
+  margin: 20px 0 16px;
+  font-size: clamp(2.125rem, .9rem + 5.4vw, 5.375rem);
+  line-height: 1.04;
+}
 
 .lede {
-  max-width: 600px;
-  font-size: clamp(18px, .4vw + 16.5px, 21px);
+  max-width: 640px;
+  font-size: clamp(17px, .3vw + 16px, 19px);
   line-height: 1.55;
   color: var(--text-lede);
 }
@@ -440,7 +478,38 @@ h3 { font-weight: 600; }
   gap: 14px;
 }
 
-.hero .cta-row { margin: 28px 0 20px; }
+.hero .cta-row {
+  justify-content: center;
+  margin: 26px 0 18px;
+}
+
+/* Over the sky the outline button gets a dark fill of its own */
+.hero .btn-secondary { background: rgb(20 10 12 / .55); }
+.hero .btn-secondary:hover { background: rgb(20 10 12 / .8); }
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.checks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checks .icon {
+  color: var(--sun-3);
+  stroke-width: 2.6;
+}
 
 .fine {
   font-family: var(--font-mono);
@@ -449,21 +518,29 @@ h3 { font-weight: 600; }
   color: var(--text-2);
 }
 
+.hero .fine {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
 /* Sun: an SVG disc with a gradient; the slices are holes in an SVG mask.
    .sun-body carries the scroll-driven sinking (main.js), the svg itself
    carries the sunrise on load (CSS only). */
-/* Stacking: haze (0) < evening dim (1) < sun (2) < copy (3); the stage itself
-   has no z-index so the dim can sit between the haze and the disc. */
 .sun-stage {
   position: relative;
   width: var(--sun-w);
-  justify-self: end;
+}
+
+.sun-stage--hero {
+  flex: none;
+  margin-top: 28px;
 }
 
 .sun-clip {
   position: relative;
   z-index: 2;
-  height: calc(var(--sun-w) * .781);
+  height: calc(var(--sun-w) * var(--sun-show, .5));
   overflow: hidden;
 }
 
@@ -480,7 +557,7 @@ h3 { font-weight: 600; }
   z-index: 0;
   left: 50%;
   top: calc(var(--sun-w) / 2);
-  width: calc(var(--sun-w) * 2.2);
+  width: calc(var(--sun-w) * 2.4);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgb(255 138 71 / .3), rgb(255 138 71 / .09) 36%, rgb(255 138 71 / 0) 62%);
@@ -491,7 +568,7 @@ h3 { font-weight: 600; }
   position: relative;
   z-index: 2;
   height: 2px;
-  background: linear-gradient(90deg, rgb(255 150 112 / 0), var(--sun-3) 40%, #FFE2C2 var(--hx), var(--sun-3) 96%, rgb(255 150 112 / 0));
+  background: linear-gradient(90deg, rgb(255 150 112 / 0), var(--sun-3) 22%, #FFE2C2 var(--hx), var(--sun-3) 78%, rgb(255 150 112 / 0));
 }
 
 /* Light scattering just above the horizon, and its reflection on the ground */
@@ -518,7 +595,7 @@ h3 { font-weight: 600; }
 
 .hero-ground {
   position: relative;
-  padding: 44px 0 120px;
+  height: calc(var(--ground-band) + var(--demo-overlap));
   background: var(--night);
   overflow: hidden;
 }
@@ -543,49 +620,48 @@ h3 { font-weight: 600; }
   pointer-events: none;
 }
 
-/* The ground fades into the next section */
-.hero-ground::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 42%;
-  background: linear-gradient(rgb(20 10 12 / 0), var(--night));
-  pointer-events: none;
+/* The demo window comes up out of the panel and over its bottom edge */
+.hero .demo {
+  z-index: 4;
+  width: min(100% - 16px, 1040px);
+  margin-top: calc(-1 * var(--demo-overlap));
+}
+
+.motion .hero .demo { will-change: transform; }
+
+@media (min-width: 600px) {
+  .hero .demo { width: min(100% - 48px, 1040px); }
+}
+
+@media (min-width: 768px) {
+  .hero {
+    --sun-w: 300px;
+    --panel-inset: 12px;
+    --panel-radius: 26px;
+    --ground-band: 104px;
+    --demo-overlap: 250px;
+  }
+
+  .hero-sky { padding-top: 56px; }
+  .hero-badge { font-size: 12.5px; }
+  .checks { gap: 6px 22px; }
 }
 
 @media (min-width: 1024px) {
-  .hero-sky { padding-top: 200px; }
-
-  .hero-layout {
-    grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
-    align-items: end;
+  .hero {
+    --sun-w: 360px;
+    --panel-inset: 14px;
+    --panel-radius: 28px;
+    --ground-band: 140px;
+    --demo-overlap: 290px;
   }
 
-  .hero h1 { margin: 22px 0 30px; }
-  .hero .cta-row { margin: 40px 0 24px; }
-  .hero-copy { padding-bottom: 87px; }
+  .hero-sky { padding-top: 52px; }
+  .hero h1 { margin: 22px 0 18px; }
+  .hero .cta-row { margin: 30px 0 20px; }
   .eyebrow { font-size: 16px; }
   .fine { font-size: 15px; }
-
-  .hero { --sun-w: 380px; --hx: 78%; }
-  .sun-stage--hero { margin-right: -40px; }
-
-  .hero-ground { padding: 100px 0 150px; }
-}
-
-@media (min-width: 1200px) {
-  .hero-layout { grid-template-columns: minmax(0, 760px) minmax(0, 1fr); }
-  .hero { --sun-w: 470px; --hx: 80%; }
-  .sun-stage--hero { margin-right: -65px; }
-}
-
-@media (max-width: 1023px) {
-  .hero { --sun-w: min(420px, 72vw); --hx: 64%; }
-
-  .sun-stage--hero {
-    margin-top: 72px;
-    margin-right: calc(-1 * var(--gutter));
-  }
+  .hero .fine { font-size: 13px; }
 }
 
 @media (max-width: 599px) {
@@ -597,6 +673,11 @@ h3 { font-weight: 600; }
     width: 100%;
     gap: 12px;
   }
+}
+
+/* Narrow phones: the badge keeps only its first part */
+@media (max-width: 420px) {
+  .badge-extra { display: none; }
 }
 
 /* ==========================================================================
@@ -1048,8 +1129,8 @@ h3 { font-weight: 600; }
 /* Pause control for the looping background motion */
 .motion-toggle {
   position: absolute;
-  right: var(--gutter);
-  bottom: 22px;
+  top: 14px;
+  right: 14px;
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -1975,7 +2056,6 @@ h3 { font-weight: 600; }
   background: linear-gradient(180deg, var(--night) 0%, #2A1016 64.5%, var(--red) 100%);
 }
 
-.sun-stage--end { justify-self: auto; }
 .sun-stage--end .sun-clip { height: calc(var(--sun-w) * .5); }
 
 .horizon--end {
@@ -2102,9 +2182,10 @@ h3 { font-weight: 600; }
    Entrances (only with .motion; JS-free and reduced-motion visitors get the
    finished page)
    ========================================================================== */
+/* Hero copy comes into focus, one line after another (about 1.1 s in all) */
 .motion .intro {
-  animation: rise .9s var(--ease-out) both;
-  animation-delay: calc(80ms + var(--i, 0) * 90ms);
+  animation: focus-in .7s var(--ease-out) both;
+  animation-delay: calc(60ms + var(--i, 0) * 70ms);
 }
 
 .motion .sun-stage--hero .sun { animation: sunrise 2.4s cubic-bezier(.16, .8, .24, 1) .25s both; }
@@ -2124,9 +2205,9 @@ h3 { font-weight: 600; }
 
 .ready .reveal:not(.is-in) { animation: none; }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: none; }
+@keyframes focus-in {
+  from { opacity: 0; filter: blur(10px); transform: translateY(8px); }
+  to { opacity: 1; filter: none; transform: none; }
 }
 
 @keyframes sunrise {

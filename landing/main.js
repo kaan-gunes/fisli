@@ -119,6 +119,7 @@
     const sky = $(".hero-sky", rootEl);
     const endScene = $(".end-scene", rootEl);
     const footer = $(".site-footer");
+    const demoFig = kind === "hero" ? $("[data-demo]", rootEl) : null;
     const cuts = $$("rect", cutGroup);
     const cut = {
       from: Number(cutGroup.dataset.from),
@@ -129,6 +130,8 @@
     };
     const grid = {
       depth: Number(canvas.dataset.depth),
+      // a short ground still gets the far-field perspective of a wide one
+      depthRef: Number(canvas.dataset.depthRef || 0),
       spacing: Number(canvas.dataset.spacing),
       spacingMin: Number(canvas.dataset.spacingMin),
       spacingMax: Number(canvas.dataset.spacingMax),
@@ -148,6 +151,8 @@
     let clock = cut.period * 0.12;
     let boost = 0;
     let onScreen = false;
+    let demoTop = 0;
+    let demoLift = 0;
 
     function measure() {
       const box = canvas.getBoundingClientRect();
@@ -172,6 +177,7 @@
       stroke.addColorStop(1, "rgba(224, 89, 42, 0.52)");
 
       sunH = clip.clientHeight;
+      if (demoFig) demoTop = demoFig.getBoundingClientRect().top + window.scrollY - demoLift;
       if (kind === "hero") span = sky ? sky.offsetHeight * 0.9 : 600;
       else span = Math.max(1, endScene.offsetHeight + (footer ? footer.offsetHeight * 0.85 : 0));
     }
@@ -185,7 +191,7 @@
       ctx.clearRect(0, 0, w, h);
       ctx.beginPath();
 
-      const y1 = grid.depth * h * cam;
+      const y1 = grid.depth * Math.max(h, w * grid.depthRef) * cam;
       const yStop = Math.sqrt(1.5 * y1); // nearer the horizon lines would merge
       for (let n = 1; n < 600; n++) {
         const z = n - phase;
@@ -222,6 +228,15 @@
       }
     }
 
+    /* The demo window rises out of the panel as it scrolls into view. */
+    function liftDemo(y) {
+      if (!demoFig) return;
+      const vh = window.innerHeight;
+      const rise = clamp01((y + vh - demoTop) / (vh * 0.7));
+      demoLift = (1 - easeOutCubic(rise)) * 56;
+      demoFig.style.transform = `translate3d(0, ${demoLift.toFixed(1)}px, 0)`;
+    }
+
     function tick(dt) {
       let cam = 1;
       if (kind === "hero") {
@@ -230,6 +245,8 @@
         body.style.transform = `translate3d(0, ${(p * sunH * 0.42).toFixed(1)}px, 0)`;
         if (dim) dim.style.opacity = (0.55 * p).toFixed(3);
         cam = 1 - 0.28 * p;
+
+        liftDemo(scroll.y);
       } else {
         // The sun comes back up as the strip scrolls in, and is fully up by
         // the time its bottom is three quarters down the screen (or the page
@@ -258,6 +275,10 @@
     function still() {
       // Finished frame: design position, no flow.
       body.style.transform = "";
+      if (demoFig) {
+        demoFig.style.transform = "";
+        demoLift = 0;
+      }
       if (dim) dim.style.opacity = "";
       if (haze) haze.style.opacity = "";
       draw(1);
@@ -273,6 +294,7 @@
     }
 
     measure();
+    if (motion) liftDemo(window.scrollY);
     if (motion && kind === "end") {
       body.style.transform = `translate3d(0, ${(sunH * 1.06).toFixed(1)}px, 0)`;
       if (haze) haze.style.opacity = "0";

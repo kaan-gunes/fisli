@@ -75,6 +75,7 @@
     <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 6v12M17.196 9 6.804 15M6.804 9l10.392 6"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
     <symbol id="i-bars" viewBox="12 13 41 38"><g fill="currentColor" stroke="none"><rect x="12" y="27" width="5" height="10" rx="2.5"/><rect x="21" y="19" width="5" height="26" rx="2.5"/><rect x="30" y="13" width="5" height="38" rx="2.5"/><rect x="39" y="21" width="5" height="22" rx="2.5"/><rect x="48" y="28" width="5" height="8" rx="2.5"/></g></symbol>
   </svg>
@@ -103,17 +104,23 @@
   </header>
 
   <main id="main">
-    <!-- 1. Hero: sky with the sliced sun, horizon, grid ground with the demo -->
+    <!-- 1. Hero: an inset panel that opens onto the sunset. The copy stands in
+         the evening sky, the sun sits on the horizon below it, the grid runs
+         toward you, and the demo window rises out of the panel's bottom edge. -->
     <section class="hero" id="top" aria-labelledby="hero-title" data-scene="hero">
-      <div class="hero-sky">
-        <div class="sky-dim" data-sky-dim aria-hidden="true"></div>
-        <div class="container hero-layout">
-          <div class="hero-copy">
-            <p class="eyebrow intro" style="--i:0">Plaza Türkçesi için dikte</p>
+      <div class="hero-panel">
+        <div class="hero-sky">
+          <div class="sky-dim" data-sky-dim aria-hidden="true"></div>
+          <div class="container hero-copy">
+            <p class="hero-badge intro" style="--i:0">
+              <img class="mark mark-20" src="assets/icon.svg" alt="" width="20" height="20">
+              <span>Plaza Türkçesi için dikte</span>
+              <span class="badge-extra"><span class="badge-sep" aria-hidden="true">·</span> Açık kaynak · MIT</span>
+            </p>
             <h1 id="hero-title" class="intro" style="--i:1">Nasıl konuşuyorsan <span class="accent-word">öyle</span> yazılsın.</h1>
             <p class="lede intro" style="--i:2">Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te dikte. “Meeting” meeting diye, “toplantı” toplantı diye yazılıyor. İnternet gerekmiyor, ses Mac’inden hiç çıkmıyor.</p>
             <div class="cta-row intro" style="--i:3">
-              <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
+              <a class="btn btn-primary btn-hero" href="https://github.com/kaan-gunes/fisli/releases">
                 <svg class="icon" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
                 Mac için indir
               </a>
@@ -122,7 +129,12 @@
                 GitHub’da gör
               </a>
             </div>
-            <p class="fine intro" style="--i:4"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
+            <ul class="checks intro" style="--i:4">
+              <li><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Hesap yok</li>
+              <li><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Abonelik yok</li>
+              <li><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>İnternet gerekmiyor</li>
+            </ul>
+            <p class="fine intro" style="--i:5"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
           </div>
 
           <div class="sun-stage sun-stage--hero" aria-hidden="true">
@@ -133,18 +145,18 @@
                   <defs>
                     <linearGradient id="sun-grad-hero" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0" stop-color="#FFE0BC"/>
-                      <stop offset=".26" stop-color="#FFB25B"/>
-                      <stop offset=".46" stop-color="#FF9670"/>
-                      <stop offset=".62" stop-color="#FF7A3D"/>
-                      <stop offset=".78" stop-color="#E0592A"/>
+                      <stop offset=".2" stop-color="#FFB25B"/>
+                      <stop offset=".38" stop-color="#FF9670"/>
+                      <stop offset=".52" stop-color="#FF7A3D"/>
+                      <stop offset=".66" stop-color="#E0592A"/>
                     </linearGradient>
                     <mask id="sun-cuts-hero" maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="470">
                       <rect width="470" height="470" fill="#fff"/>
-                      <g fill="#000" data-sun-cuts data-from="190" data-to="380" data-min="1" data-max="24" data-period="9">
-                        <rect x="0" y="207" width="470" height="12"/>
-                        <rect x="0" y="250" width="470" height="11"/>
-                        <rect x="0" y="287" width="470" height="16"/>
-                        <rect x="0" y="324" width="470" height="19"/>
+                      <g fill="#000" data-sun-cuts data-from="141" data-to="315" data-min="1" data-max="22" data-period="9">
+                        <rect x="0" y="160.2" width="470" height="3.5"/>
+                        <rect x="0" y="200.6" width="470" height="8.8"/>
+                        <rect x="0" y="242" width="470" height="14"/>
+                        <rect x="0" y="282.3" width="470" height="19.3"/>
                       </g>
                     </mask>
                   </defs>
@@ -154,103 +166,103 @@
             </div>
           </div>
         </div>
+
+        <div class="horizon" aria-hidden="true"></div>
+
+        <div class="hero-ground">
+          <canvas class="grid-canvas" data-grid data-depth="3.4" data-depth-ref=".5" data-spacing=".09" data-spacing-min="56" data-spacing-max="130" aria-hidden="true"></canvas>
+          <noscript>
+            <svg class="grid-fallback" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><path fill="none" stroke="#E0592A" stroke-width="1.3" opacity=".45" vector-effect="non-scaling-stroke" d="M0 408.0H1440M0 349.7H1440M0 306.0H1440M0 272.0H1440M0 244.8H1440M0 222.5H1440M0 204.0H1440M0 188.3H1440M0 174.9H1440M0 163.2H1440M0 153.0H1440M0 144.0H1440M0 136.0H1440M0 128.8H1440M0 122.4H1440M0 116.6H1440M0 111.3H1440M0 106.4H1440M0 102.0H1440M0 97.9H1440M0 94.2H1440M0 90.7H1440M0 87.4H1440M0 84.4H1440M0 81.6H1440M0 79.0H1440M0 76.5H1440M0 74.2H1440M0 72.0H1440M0 69.9H1440M0 68.0H1440M0 66.2H1440M0 64.4H1440M0 62.8H1440M0 61.2H1440M720 0L-2140 440M720 0L-2010 440M720 0L-1880 440M720 0L-1750 440M720 0L-1620 440M720 0L-1490 440M720 0L-1360 440M720 0L-1230 440M720 0L-1100 440M720 0L-970 440M720 0L-840 440M720 0L-710 440M720 0L-580 440M720 0L-450 440M720 0L-320 440M720 0L-190 440M720 0L-60 440M720 0L70 440M720 0L200 440M720 0L330 440M720 0L460 440M720 0L590 440M720 0L720 440M720 0L850 440M720 0L980 440M720 0L1110 440M720 0L1240 440M720 0L1370 440M720 0L1500 440M720 0L1630 440M720 0L1760 440M720 0L1890 440M720 0L2020 440M720 0L2150 440M720 0L2280 440M720 0L2410 440M720 0L2540 440M720 0L2670 440M720 0L2800 440M720 0L2930 440M720 0L3060 440M720 0L3190 440M720 0L3320 440M720 0L3450 440M720 0L3580 440"/></svg>
+          </noscript>
+
+          <button class="motion-toggle" type="button" data-motion-toggle data-label-pause="Hareketi durdur" data-label-play="Hareketi başlat" hidden>
+            <span class="motion-toggle-icon" aria-hidden="true"></span>
+            <span data-motion-toggle-text>Hareketi durdur</span>
+          </button>
+        </div>
       </div>
 
-      <div class="horizon" aria-hidden="true"></div>
-
-      <div class="hero-ground">
-        <canvas class="grid-canvas" data-grid data-depth="3.4" data-spacing=".09" data-spacing-min="56" data-spacing-max="130" aria-hidden="true"></canvas>
-        <noscript>
-          <svg class="grid-fallback" viewBox="0 0 1440 840" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false"><path fill="none" stroke="#E0592A" stroke-width="1.3" opacity=".45" d="M0 6.4h1440m-1440 7.9h1440m-1440 9.5h1440m-1440 11.7h1440m-1440 14.3h1440m-1440 17.5h1440m-1440 21.3h1440m-1440 26h1440m-1440 31.8h1440m-1440 38.9h1440m-1440 47.4h1440m-1440 58h1440m-1440 70.8h1440m-1440 86.4h1440m-1440 105.6h1440m-1440 129h1440m-290-682.5l-2860 840m2860-840l-2730 840m2730-840l-2600 840m2600-840l-2470 840m2470-840l-2340 840m2340-840l-2210 840m2210-840l-2080 840m2080-840l-1950 840m1950-840l-1820 840m1820-840l-1690 840m1690-840l-1560 840m1560-840l-1430 840m1430-840l-1300 840m1300-840l-1170 840m1170-840l-1040 840m1040-840l-910 840m910-840l-780 840m780-840l-650 840m650-840l-520 840m520-840l-390 840m390-840l-260 840m260-840l-130 840m130-840l0 840m0-840l130 840m-130-840l260 840m-260-840l390 840m-390-840l520 840m-520-840l650 840m-650-840l780 840m-780-840l910 840m-910-840l1040 840m-1040-840l1170 840m-1170-840l1300 840m-1300-840l1430 840m-1430-840l1560 840m-1560-840l1690 840m-1690-840l1820 840m-1820-840l1950 840m-1950-840l2080 840"/></svg>
-        </noscript>
-
-        <!-- 2. Interactive demo. Without JS, or with reduced motion, it shows a still frame. -->
-        <figure class="demo container" data-demo data-state="static">
-          <div class="demo-screen" aria-hidden="true">
-            <div class="menubar">
-              <div class="menubar-left">
-                <span class="mb-mark"></span>
-                <b>Mesajlar</b>
-                <span class="mb-item">Dosya</span>
-                <span class="mb-item">Düzen</span>
-                <span class="mb-item">Görünüm</span>
-              </div>
-              <div class="menubar-right">
-                <svg class="mb-app" width="16" height="15" focusable="false"><use href="#i-bars"/></svg>
-                <span>09:41</span>
-              </div>
+      <!-- 2. Interactive demo. Without JS, or with reduced motion, it shows a still frame. -->
+      <figure class="demo" data-demo data-state="static">
+        <div class="demo-screen" aria-hidden="true">
+          <div class="menubar">
+            <div class="menubar-left">
+              <span class="mb-mark"></span>
+              <b>Mesajlar</b>
+              <span class="mb-item">Dosya</span>
+              <span class="mb-item">Düzen</span>
+              <span class="mb-item">Görünüm</span>
             </div>
-
-            <div class="window">
-              <div class="titlebar">
-                <span class="lights"><i></i><i></i><i></i></span>
-                <span class="win-title"># ürün-ekibi</span>
-              </div>
-              <div class="thread">
-                <span class="avatar" data-demo-avatar>E</span>
-                <div class="msg-body">
-                  <span class="msg-author" data-demo-author>Ece</span>
-                  <p class="msg-text" data-demo-context>PR hazır, bakabilir misin?</p>
-                </div>
-              </div>
-              <div class="composer">
-                <p class="field"><span data-demo-output>Tamam, meeting'den sonra PR'ı review edip merge'lerim.</span><span class="caret"></span><span class="placeholder">Mesaj yaz</span></p>
-              </div>
-            </div>
-
-            <div class="pill-slot">
-              <div class="pill">
-                <span class="pill-bars"><i style="--h:9"></i><i style="--h:17"></i><i style="--h:24"></i><i style="--h:15"></i><i style="--h:29"></i><i style="--h:21"></i><i style="--h:30"></i><i style="--h:18"></i><i style="--h:24"></i><i style="--h:13"></i><i style="--h:8"></i></span>
-                <span class="pill-dots"><i></i><i></i><i></i></span>
-              </div>
+            <div class="menubar-right">
+              <svg class="mb-app" width="16" height="15" focusable="false"><use href="#i-bars"/></svg>
+              <span>09:41</span>
             </div>
           </div>
 
-          <div class="demo-bar">
-            <span class="keys" data-demo-keys>
-              <kbd class="key"><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>fn</kbd>
-              <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-control"/></svg>control</kbd>
-              <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-option"/></svg>option</kbd>
-            </span>
-            <p class="demo-status" aria-hidden="true"><span class="status-dot"></span><span data-demo-status>Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır.</span></p>
+          <div class="window">
+            <div class="titlebar">
+              <span class="lights"><i></i><i></i><i></i></span>
+              <span class="win-title"># ürün-ekibi</span>
+            </div>
+            <div class="thread">
+              <span class="avatar" data-demo-avatar>E</span>
+              <div class="msg-body">
+                <span class="msg-author" data-demo-author>Ece</span>
+                <p class="msg-text" data-demo-context>PR hazır, bakabilir misin?</p>
+              </div>
+            </div>
+            <div class="composer">
+              <p class="field"><span data-demo-output>Tamam, meeting'den sonra PR'ı review edip merge'lerim.</span><span class="caret"></span><span class="placeholder">Mesaj yaz</span></p>
+            </div>
           </div>
-          <p class="demo-hint" id="demo-hint" data-demo-hint hidden></p>
-          <p class="visually-hidden" aria-live="polite" data-demo-live></p>
 
-          <figcaption class="visually-hidden">
-            Canlandırma: Bir mesajlaşma penceresinde imleç mesaj kutusunda bekliyor. fn, Control ve Option tuşlarına birlikte basılı tutulunca ekranın altında ses çubuklarıyla küçük bir gösterge beliriyor. Tuşlar bırakılınca konuşma yazıya dökülüyor ve “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesi mesaj kutusuna yazılıyor.
-          </figcaption>
+          <div class="pill-slot">
+            <div class="pill">
+              <span class="pill-bars"><i style="--h:9"></i><i style="--h:17"></i><i style="--h:24"></i><i style="--h:15"></i><i style="--h:29"></i><i style="--h:21"></i><i style="--h:30"></i><i style="--h:18"></i><i style="--h:24"></i><i style="--h:13"></i><i style="--h:8"></i></span>
+              <span class="pill-dots"><i></i><i></i><i></i></span>
+            </div>
+          </div>
+        </div>
 
-          <!-- Demo copy. Translate here for other languages; main.js only reads it. -->
-          <script type="application/json" id="demo-copy">
-            {
-              "status": {
-                "idle": "İmleç mesaj kutusunda.",
-                "listening": "fn + Control + Option basılı: dinliyor",
-                "thinking": "Bırakıldı: yazıya dökülüyor",
-                "done": "Yazıldı. Ses Mac’ten çıkmadı.",
-                "still": "Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır."
-              },
-              "hint": {
-                "keys": "Dene: Control + Option’ı basılı tut, sonra bırak. Tarayıcı fn tuşunu göremez. Bu bir canlandırma, mikrofon açılmaz.",
-                "touch": "Dene: tuşlara basılı tut, sonra bırak. Bu bir canlandırma, mikrofon açılmaz."
-              },
-              "button": "Canlandırmayı oynatmak için basılı tut, sonra bırak",
-              "live": "Canlandırma: mesaj kutusuna yazıldı:",
-              "examples": [
-                { "author": "Ece", "context": "PR hazır, bakabilir misin?", "text": "Tamam, meeting'den sonra PR'ı review edip merge'lerim." },
-                { "author": "Mert", "context": "Bugün prod’a çıkıyor muyuz?", "text": "Bence deploy'u yarına bırakalım, staging'de hâlâ bir bug var." },
-                { "author": "Ece", "context": "Build yine fail etti.", "text": "Vercel loglarına bakıp Slack'e yazıyorum, sonra Cursor'la debug ederiz." }
-              ]
-            }
-          </script>
-        </figure>
+        <div class="demo-bar">
+          <span class="keys" data-demo-keys>
+            <kbd class="key"><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>fn</kbd>
+            <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-control"/></svg>control</kbd>
+            <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-option"/></svg>option</kbd>
+          </span>
+          <p class="demo-status" aria-hidden="true"><span class="status-dot"></span><span data-demo-status>Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır.</span></p>
+        </div>
+        <p class="demo-hint" id="demo-hint" data-demo-hint hidden></p>
+        <p class="visually-hidden" aria-live="polite" data-demo-live></p>
 
-        <button class="motion-toggle" type="button" data-motion-toggle data-label-pause="Hareketi durdur" data-label-play="Hareketi başlat" hidden>
-          <span class="motion-toggle-icon" aria-hidden="true"></span>
-          <span data-motion-toggle-text>Hareketi durdur</span>
-        </button>
-      </div>
+        <figcaption class="visually-hidden">
+          Canlandırma: Bir mesajlaşma penceresinde imleç mesaj kutusunda bekliyor. fn, Control ve Option tuşlarına birlikte basılı tutulunca ekranın altında ses çubuklarıyla küçük bir gösterge beliriyor. Tuşlar bırakılınca konuşma yazıya dökülüyor ve “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesi mesaj kutusuna yazılıyor.
+        </figcaption>
+
+        <!-- Demo copy. Translate here for other languages; main.js only reads it. -->
+        <script type="application/json" id="demo-copy">
+          {
+            "status": {
+              "idle": "İmleç mesaj kutusunda.",
+              "listening": "fn + Control + Option basılı: dinliyor",
+              "thinking": "Bırakıldı: yazıya dökülüyor",
+              "done": "Yazıldı. Ses Mac’ten çıkmadı.",
+              "still": "Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır."
+            },
+            "hint": {
+              "keys": "Dene: Control + Option’ı basılı tut, sonra bırak. Tarayıcı fn tuşunu göremez. Bu bir canlandırma, mikrofon açılmaz.",
+              "touch": "Dene: tuşlara basılı tut, sonra bırak. Bu bir canlandırma, mikrofon açılmaz."
+            },
+            "button": "Canlandırmayı oynatmak için basılı tut, sonra bırak",
+            "live": "Canlandırma: mesaj kutusuna yazıldı:",
+            "examples": [
+              { "author": "Ece", "context": "PR hazır, bakabilir misin?", "text": "Tamam, meeting'den sonra PR'ı review edip merge'lerim." },
+              { "author": "Mert", "context": "Bugün prod’a çıkıyor muyuz?", "text": "Bence deploy'u yarına bırakalım, staging'de hâlâ bir bug var." },
+              { "author": "Ece", "context": "Build yine fail etti.", "text": "Vercel loglarına bakıp Slack'e yazıyorum, sonra Cursor'la debug ederiz." }
+            ]
+          }
+        </script>
+      </figure>
     </section>
 
     <!-- 3. How it works -->
