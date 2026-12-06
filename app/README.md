@@ -71,7 +71,7 @@ Derleme, imza ve `whisper-server`'ın hazırlanması depo kökündeki [README](.
 
 `whisper-server` whisper.cpp v1.9.5'ten arm64 için derleniyor: Metal açık ve Metal kodu dosyanın içine gömülü, kütüphaneler statik bağlı, yanında başka dosya istemiyor. Derleme seçenekleri `../scripts/build-whisper-server.sh` içinde. `build-app.sh` dosyayı depo kökündeki `bin/` klasöründen alıp uygulamanın içine koyar; başka bir yol için `WHISPER_SERVER` ortam değişkeni kullanılır. Uygulama çalışırken sunucuyu şu sırayla arar: config.json'daki `serverPath`, uygulamanın içindeki `Contents/Resources/whisper-server`, depo kökündeki `bin/whisper-server`. Bu son yol derleme anında kaynak dosyanın yerinden çıkarılır ve yalnız düz `swift build` çıktısında var; `build-app.sh` `-DFISLI_APP_BUNDLE` ile derler, derleyen makinenin yolu Fisli.app'e girmez.
 
-Testler: `swift test` (metin süzgeci, düzeltmeler, WAV, config.json uyumluluğu, Whisper ipucu ve istek alanları, model kataloğu, kısayol kararları, klavye düzeni). Uygulama simgesi `scripts/make-icon.swift` ile üretilir (`swift scripts/make-icon.swift` → `Resources/AppIcon.icns`); işaret `landing/assets/icon.svg` ile aynı.
+Testler: `swift test` (metin süzgeci, düzeltmeler, WAV, config.json uyumluluğu, Whisper ipucu ve istek alanları, model kataloğu, kısayol kararları, klavye düzeni). Uygulama simgesi `scripts/make-icon.swift` ile üretilir (`swift scripts/make-icon.swift` → `Resources/AppIcon.icns`). Sitedeki logoyla aynı beş çubuğu taşır, yalnız zemini farklı: sitede (`landing/assets/icon.svg`) daire, Dock ikonunda macOS kuralı gereği yuvarlatılmış kare.
 
 Arayüzsüz araçlar (önce `swift build -c release`; `build-app.sh`'tan sonra da yeniden, yoksa `.build/release/Fisli` depodaki `whisper-server`'ı bulamaz):
 
