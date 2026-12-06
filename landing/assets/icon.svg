@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Uygulama simgesi">
-  <rect width="64" height="64" rx="15" fill="#C2461F"/>
+  <circle cx="32" cy="32" r="32" fill="#C2461F"/>
   <g fill="#FFF8F2">
-    <rect x="12" y="27" width="5" height="10" rx="2.5"/>
-    <rect x="21" y="19" width="5" height="26" rx="2.5"/>
-    <rect x="30" y="13" width="5" height="38" rx="2.5"/>
-    <rect x="39" y="21" width="5" height="22" rx="2.5"/>
-    <rect x="48" y="28" width="5" height="8" rx="2.5"/>
+    <rect x="14.575" y="27.75" width="4.25" height="8.5" rx="2.125"/>
+    <rect x="22.225" y="20.95" width="4.25" height="22.1" rx="2.125"/>
+    <rect x="29.875" y="15.85" width="4.25" height="32.3" rx="2.125"/>
+    <rect x="37.525" y="22.65" width="4.25" height="18.7" rx="2.125"/>
+    <rect x="45.175" y="28.6" width="4.25" height="6.8" rx="2.125"/>
   </g>
 </svg>

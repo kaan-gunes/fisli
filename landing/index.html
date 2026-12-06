@@ -3,7 +3,9 @@
   PRODUCT NAME
   The name "Fisli" appears ONLY in this file, always as the bare token Fisli.
   It never carries a Turkish case suffix after an apostrophe, so a rename
-  needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css and main.js contain no product name.
+  needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css and
+  main.js contain no product name. The lowercase wordmark in the header and
+  footer comes from CSS (text-transform), the markup still says Fisli.
 
   To rename, replace the token in this one file, e.g. on macOS:
     sed -i '' 's/Fisli/YeniAd/g' index.html
@@ -11,24 +13,28 @@
   (the footer line that explains where the name comes from).
 
   LANGUAGE
-  All visible copy (including the demo sentences in the #demo-copy JSON block)
-  lives in this file. For an English version, copy this file to en/index.html,
-  translate it, and point both files at the same styles.css and main.js.
+  All visible copy (including the demo sentences and hints in the #demo-copy
+  JSON block) lives in this file. For an English version, copy this file to
+  en/index.html, translate it, and point both files at the same styles.css and
+  main.js.
 
   LINKS
   GitHub links point to https://github.com/kaan-gunes/fisli, download buttons to
-  its Releases page. A link that is not live yet can use href="#" with a
-  data-placeholder attribute; main.js then keeps it from navigating.
+  its Releases page.
+
+  MOTION
+  main.js draws the hero and closing scenes (sun slices, perspective grid) and
+  runs the interactive demo. Without JavaScript, or with reduced motion, every
+  section shows its finished still frame.
 -->
-<html lang="tr">
+<html lang="tr" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fisli · Mac için çevrim dışı dikte</title>
   <meta name="description" content="Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte. Kısayola basılı tut, konuş, bırak; söylediğin imlecin olduğu yere yazılsın. Ücretsiz ve açık kaynak.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#F6F3EE" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#140A0C">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
@@ -43,18 +49,43 @@
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..700,0..100&family=Inter:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Righteous&family=Space+Mono&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Set before first paint so the animated start states never flash. */
+    (function (d) {
+      var motion = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      d.className = "js" + (motion ? " motion" : "");
+    })(document.documentElement);
+  </script>
   <script src="main.js" defer></script>
 </head>
 <body>
+  <!-- Icon sprite: Lucide icons (ISC licence) and the app mark's five bars -->
+  <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+    <symbol id="i-control" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-option" viewBox="0 0 24 24"><path d="M3 3h6l6 18h6M14 3h7"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 24 24"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-asterisk" viewBox="0 0 24 24"><path d="M12 6v12M17.196 9 6.804 15M6.804 9l10.392 6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-bars" viewBox="12 13 41 38"><g fill="currentColor" stroke="none"><rect x="12" y="27" width="5" height="10" rx="2.5"/><rect x="21" y="19" width="5" height="26" rx="2.5"/><rect x="30" y="13" width="5" height="38" rx="2.5"/><rect x="39" y="21" width="5" height="22" rx="2.5"/><rect x="48" y="28" width="5" height="8" rx="2.5"/></g></symbol>
+  </svg>
+
   <a class="skip-link" href="#main">İçeriğe geç</a>
 
   <header class="site-header" data-header>
     <nav class="nav container" aria-label="Ana menü">
       <a class="brand" href="#top">
-        <img src="assets/icon.svg" alt="" width="28" height="28">
-        <span>Fisli</span>
+        <img class="mark mark-32" src="assets/icon.svg" alt="" width="32" height="32">
+        <span class="wordmark">Fisli</span>
       </a>
       <ul class="nav-links">
         <li><a href="#nasil">Nasıl çalışıyor</a></li>
@@ -64,7 +95,7 @@
       </ul>
       <div class="nav-actions">
         <a class="icon-link" href="https://github.com/kaan-gunes/fisli" aria-label="GitHub deposu">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          <svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
         </a>
         <a class="btn btn-primary btn-small" href="https://github.com/kaan-gunes/fisli/releases">İndir</a>
       </div>
@@ -72,27 +103,70 @@
   </header>
 
   <main id="main">
-    <!-- 1. Hero -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="container hero-copy">
-        <p class="eyebrow">Plaza Türkçesi için dikte</p>
-        <h1 id="hero-title">Nasıl konuşuyorsan <span class="accent-word">öyle</span> yazılsın.</h1>
-        <p class="lede">Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te dikte. “Meeting” meeting diye, “toplantı” toplantı diye yazılıyor. İnternet gerekmiyor, ses Mac’inden hiç çıkmıyor.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Mac için indir
-          </a>
-          <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">GitHub’da gör</a>
+    <!-- 1. Hero: sky with the sliced sun, horizon, grid ground with the demo -->
+    <section class="hero" id="top" aria-labelledby="hero-title" data-scene="hero">
+      <div class="hero-sky">
+        <div class="sky-dim" data-sky-dim aria-hidden="true"></div>
+        <div class="container hero-layout">
+          <div class="hero-copy">
+            <p class="eyebrow intro" style="--i:0">Plaza Türkçesi için dikte</p>
+            <h1 id="hero-title" class="intro" style="--i:1">Nasıl konuşuyorsan <span class="accent-word">öyle</span> yazılsın.</h1>
+            <p class="lede intro" style="--i:2">Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te dikte. “Meeting” meeting diye, “toplantı” toplantı diye yazılıyor. İnternet gerekmiyor, ses Mac’inden hiç çıkmıyor.</p>
+            <div class="cta-row intro" style="--i:3">
+              <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
+                <svg class="icon" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                Mac için indir
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">
+                <svg class="icon" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+                GitHub’da gör
+              </a>
+            </div>
+            <p class="fine intro" style="--i:4"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
+          </div>
+
+          <div class="sun-stage sun-stage--hero" aria-hidden="true">
+            <div class="sun-haze" data-sun-haze></div>
+            <div class="sun-clip">
+              <div class="sun-body" data-sun-body>
+                <svg class="sun" viewBox="0 0 470 470" focusable="false">
+                  <defs>
+                    <linearGradient id="sun-grad-hero" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FFE0BC"/>
+                      <stop offset=".26" stop-color="#FFB25B"/>
+                      <stop offset=".46" stop-color="#FF9670"/>
+                      <stop offset=".62" stop-color="#FF7A3D"/>
+                      <stop offset=".78" stop-color="#E0592A"/>
+                    </linearGradient>
+                    <mask id="sun-cuts-hero" maskUnits="userSpaceOnUse" x="0" y="0" width="470" height="470">
+                      <rect width="470" height="470" fill="#fff"/>
+                      <g fill="#000" data-sun-cuts data-from="190" data-to="380" data-min="1" data-max="24" data-period="9">
+                        <rect x="0" y="207" width="470" height="12"/>
+                        <rect x="0" y="250" width="470" height="11"/>
+                        <rect x="0" y="287" width="470" height="16"/>
+                        <rect x="0" y="324" width="470" height="19"/>
+                      </g>
+                    </mask>
+                  </defs>
+                  <circle cx="235" cy="235" r="235" fill="url(#sun-grad-hero)" mask="url(#sun-cuts-hero)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
         </div>
-        <p class="fine"><span class="nowrap">Apple Silicon</span> · <span class="nowrap">macOS 14+</span> · <span class="nowrap">ücretsiz ve açık kaynak</span></p>
       </div>
 
-      <!-- 2. Animated demo (pure CSS/JS). Without JS, or with reduced motion, it shows a still frame. -->
-      <figure class="demo container" data-demo data-state="static">
-        <div class="demo-stage">
-          <svg class="wave" data-wave aria-hidden="true" focusable="false"></svg>
-          <div class="screen" aria-hidden="true">
+      <div class="horizon" aria-hidden="true"></div>
+
+      <div class="hero-ground">
+        <canvas class="grid-canvas" data-grid data-depth="3.4" data-spacing=".09" data-spacing-min="56" data-spacing-max="130" aria-hidden="true"></canvas>
+        <noscript>
+          <svg class="grid-fallback" viewBox="0 0 1440 840" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false"><path fill="none" stroke="#E0592A" stroke-width="1.3" opacity=".45" d="M0 6.4h1440m-1440 7.9h1440m-1440 9.5h1440m-1440 11.7h1440m-1440 14.3h1440m-1440 17.5h1440m-1440 21.3h1440m-1440 26h1440m-1440 31.8h1440m-1440 38.9h1440m-1440 47.4h1440m-1440 58h1440m-1440 70.8h1440m-1440 86.4h1440m-1440 105.6h1440m-1440 129h1440m-290-682.5l-2860 840m2860-840l-2730 840m2730-840l-2600 840m2600-840l-2470 840m2470-840l-2340 840m2340-840l-2210 840m2210-840l-2080 840m2080-840l-1950 840m1950-840l-1820 840m1820-840l-1690 840m1690-840l-1560 840m1560-840l-1430 840m1430-840l-1300 840m1300-840l-1170 840m1170-840l-1040 840m1040-840l-910 840m910-840l-780 840m780-840l-650 840m650-840l-520 840m520-840l-390 840m390-840l-260 840m260-840l-130 840m130-840l0 840m0-840l130 840m-130-840l260 840m-260-840l390 840m-390-840l520 840m-520-840l650 840m-650-840l780 840m-780-840l910 840m-910-840l1040 840m-1040-840l1170 840m-1170-840l1300 840m-1300-840l1430 840m-1430-840l1560 840m-1560-840l1690 840m-1690-840l1820 840m-1820-840l1950 840m-1950-840l2080 840"/></svg>
+        </noscript>
+
+        <!-- 2. Interactive demo. Without JS, or with reduced motion, it shows a still frame. -->
+        <figure class="demo container" data-demo data-state="static">
+          <div class="demo-screen" aria-hidden="true">
             <div class="menubar">
               <div class="menubar-left">
                 <span class="mb-mark"></span>
@@ -102,10 +176,8 @@
                 <span class="mb-item">Görünüm</span>
               </div>
               <div class="menubar-right">
-                <span class="mb-app" title="Menü çubuğundaki simge">
-                  <svg viewBox="0 0 16 16" width="15" height="15"><g fill="currentColor"><rect x="1.5" y="6.5" width="2" height="3" rx="1"/><rect x="4.75" y="4" width="2" height="8" rx="1"/><rect x="8" y="2" width="2" height="12" rx="1"/><rect x="11.25" y="5" width="2" height="6" rx="1"/></g></svg>
-                </span>
-                <span class="mb-clock">09:41</span>
+                <svg class="mb-app" width="16" height="15" focusable="false"><use href="#i-bars"/></svg>
+                <span>09:41</span>
               </div>
             </div>
 
@@ -114,7 +186,7 @@
                 <span class="lights"><i></i><i></i><i></i></span>
                 <span class="win-title"># ürün-ekibi</span>
               </div>
-              <div class="thread" data-demo-thread>
+              <div class="thread">
                 <span class="avatar" data-demo-avatar>E</span>
                 <div class="msg-body">
                   <span class="msg-author" data-demo-author>Ece</span>
@@ -122,61 +194,67 @@
                 </div>
               </div>
               <div class="composer">
-                <p class="field" data-demo-field><span data-demo-output>Tamam, meeting'den sonra PR'ı review edip merge'lerim.</span><span class="caret"></span><span class="placeholder">Mesaj yaz</span></p>
+                <p class="field"><span data-demo-output>Tamam, meeting'den sonra PR'ı review edip merge'lerim.</span><span class="caret"></span><span class="placeholder">Mesaj yaz</span></p>
               </div>
             </div>
 
             <div class="pill-slot">
-              <div class="pill" data-demo-pill>
-                <span class="pill-bars" data-demo-bars>
-                  <i style="--peak:.3"></i><i style="--peak:.55"></i><i style="--peak:.8"></i><i style="--peak:.5"></i><i style="--peak:.95"></i><i style="--peak:.7"></i><i style="--peak:1"></i><i style="--peak:.6"></i><i style="--peak:.8"></i><i style="--peak:.42"></i><i style="--peak:.25"></i>
-                </span>
+              <div class="pill">
+                <span class="pill-bars"><i style="--h:9"></i><i style="--h:17"></i><i style="--h:24"></i><i style="--h:15"></i><i style="--h:29"></i><i style="--h:21"></i><i style="--h:30"></i><i style="--h:18"></i><i style="--h:24"></i><i style="--h:13"></i><i style="--h:8"></i></span>
                 <span class="pill-dots"><i></i><i></i><i></i></span>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="demo-bar">
-          <span class="keys" aria-hidden="true"><kbd data-demo-key><span class="kbd-sym">🌐&#xFE0E;</span> fn</kbd><kbd data-demo-key><span class="kbd-sym">⌃</span> control</kbd><kbd data-demo-key><span class="kbd-sym">⌥</span> option</kbd></span>
-          <span class="demo-status" data-demo-status aria-hidden="true"><span class="status-dot"></span><span data-demo-status-text>Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır.</span></span>
-          <button class="demo-toggle" type="button" data-demo-toggle hidden>
-            <svg class="i-pause" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            <svg class="i-play" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z" fill="currentColor"/></svg>
-            <span data-demo-toggle-text>Duraklat</span>
-          </button>
-        </div>
+          <div class="demo-bar">
+            <span class="keys" data-demo-keys>
+              <kbd class="key"><svg class="icon" width="15" height="15" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg>fn</kbd>
+              <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-control"/></svg>control</kbd>
+              <kbd class="key"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-option"/></svg>option</kbd>
+            </span>
+            <p class="demo-status" aria-hidden="true"><span class="status-dot"></span><span data-demo-status>Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır.</span></p>
+          </div>
+          <p class="demo-hint" id="demo-hint" data-demo-hint hidden></p>
+          <p class="visually-hidden" aria-live="polite" data-demo-live></p>
 
-        <figcaption class="visually-hidden">
-          Canlandırma: Bir mesajlaşma penceresinde imleç mesaj kutusunda bekliyor. fn, Control ve Option tuşlarına birlikte basılı tutulunca ekranın altında ses çubuklarıyla küçük bir gösterge beliriyor. Tuşlar bırakılınca konuşma yazıya dökülüyor ve “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesi mesaj kutusuna yazılıyor.
-        </figcaption>
+          <figcaption class="visually-hidden">
+            Canlandırma: Bir mesajlaşma penceresinde imleç mesaj kutusunda bekliyor. fn, Control ve Option tuşlarına birlikte basılı tutulunca ekranın altında ses çubuklarıyla küçük bir gösterge beliriyor. Tuşlar bırakılınca konuşma yazıya dökülüyor ve “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesi mesaj kutusuna yazılıyor.
+          </figcaption>
 
-        <!-- Demo copy. Translate here for other languages; main.js only reads it. -->
-        <script type="application/json" id="demo-copy">
-          {
-            "status": {
-              "idle": "İmleç mesaj kutusunda.",
-              "listening": "fn + Control + Option basılı: dinliyor",
-              "thinking": "Bırakıldı: yazıya dökülüyor",
-              "done": "Yazıldı. Ses Mac’ten çıkmadı.",
-              "still": "Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır."
-            },
-            "pause": "Duraklat",
-            "play": "Oynat",
-            "pauseLabel": "Canlandırmayı duraklat",
-            "playLabel": "Canlandırmayı oynat",
-            "examples": [
-              { "author": "Ece", "context": "PR hazır, bakabilir misin?", "text": "Tamam, meeting'den sonra PR'ı review edip merge'lerim." },
-              { "author": "Mert", "context": "Bugün prod’a çıkıyor muyuz?", "text": "Bence deploy'u yarına bırakalım, staging'de hâlâ bir bug var." },
-              { "author": "Ece", "context": "Build yine fail etti.", "text": "Vercel loglarına bakıp Slack'e yazıyorum, sonra Cursor'la debug ederiz." }
-            ]
-          }
-        </script>
-      </figure>
+          <!-- Demo copy. Translate here for other languages; main.js only reads it. -->
+          <script type="application/json" id="demo-copy">
+            {
+              "status": {
+                "idle": "İmleç mesaj kutusunda.",
+                "listening": "fn + Control + Option basılı: dinliyor",
+                "thinking": "Bırakıldı: yazıya dökülüyor",
+                "done": "Yazıldı. Ses Mac’ten çıkmadı.",
+                "still": "Basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır."
+              },
+              "hint": {
+                "keys": "Dene: Control + Option’ı basılı tut, sonra bırak. Tarayıcı fn tuşunu göremez. Bu bir canlandırma, mikrofon açılmaz.",
+                "touch": "Dene: tuşlara basılı tut, sonra bırak. Bu bir canlandırma, mikrofon açılmaz."
+              },
+              "button": "Canlandırmayı oynatmak için basılı tut, sonra bırak",
+              "live": "Canlandırma: mesaj kutusuna yazıldı:",
+              "examples": [
+                { "author": "Ece", "context": "PR hazır, bakabilir misin?", "text": "Tamam, meeting'den sonra PR'ı review edip merge'lerim." },
+                { "author": "Mert", "context": "Bugün prod’a çıkıyor muyuz?", "text": "Bence deploy'u yarına bırakalım, staging'de hâlâ bir bug var." },
+                { "author": "Ece", "context": "Build yine fail etti.", "text": "Vercel loglarına bakıp Slack'e yazıyorum, sonra Cursor'la debug ederiz." }
+              ]
+            }
+          </script>
+        </figure>
+
+        <button class="motion-toggle" type="button" data-motion-toggle data-label-pause="Hareketi durdur" data-label-play="Hareketi başlat" hidden>
+          <span class="motion-toggle-icon" aria-hidden="true"></span>
+          <span data-motion-toggle-text>Hareketi durdur</span>
+        </button>
+      </div>
     </section>
 
     <!-- 3. How it works -->
-    <section class="section" id="nasil" aria-labelledby="nasil-title">
+    <section class="section section-steps" id="nasil" aria-labelledby="nasil-title">
       <div class="container">
         <header class="section-head reveal">
           <p class="eyebrow">Nasıl çalışıyor</p>
@@ -184,28 +262,32 @@
           <p class="section-lede">Fisli menü çubuğunda uyuyor, işin düşünce tek kısayolla uyanıyor. E-posta, mesajlaşma, editör ya da terminal: hangi uygulamadaysan imlecin olduğu yere yazıyor.</p>
         </header>
 
-        <ol class="steps">
-          <li class="step reveal">
+        <ol class="steps" data-steps>
+          <li class="step reveal" style="--i:0">
             <div class="step-visual" aria-hidden="true">
-              <span class="mini-keys"><kbd><span class="kbd-sym">🌐&#xFE0E;</span> fn</kbd><kbd><span class="kbd-sym">⌃</span> control</kbd><kbd><span class="kbd-sym">⌥</span> option</kbd></span>
+              <span class="step-keys">
+                <kbd class="key key-mini"><svg class="icon" width="14" height="14" focusable="false"><use href="#i-globe"/></svg>fn</kbd>
+                <kbd class="key key-mini"><svg class="icon" width="14" height="14" focusable="false"><use href="#i-control"/></svg>control</kbd>
+                <kbd class="key key-mini"><svg class="icon" width="14" height="14" focusable="false"><use href="#i-option"/></svg>option</kbd>
+              </span>
             </div>
-            <p class="step-num" aria-hidden="true">1</p>
+            <p class="step-num" aria-hidden="true">01</p>
             <h3>Kısayola basılı tut</h3>
-            <p>Varsayılan kısayol fn + Control + Option: üçünü birlikte basılı tut. Ekranın altında küçük bir gösterge belirir. Kısayolu Ayarlar’dan değiştirebilirsin.</p>
+            <p>Varsayılan kısayol fn + Control + Option: üçünü birlikte basılı tut. Ekranın altında küçük bir gösterge belirir. Kısayolu Ayarlar’dan değiştirebilirsin.</p>
           </li>
-          <li class="step reveal">
+          <li class="step reveal" style="--i:1">
             <div class="step-visual" aria-hidden="true">
-              <span class="mini-pill"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="mini-pill"><i style="--h:9"></i><i style="--h:16"></i><i style="--h:23"></i><i style="--h:14"></i><i style="--h:26"></i><i style="--h:18"></i><i style="--h:22"></i><i style="--h:12"></i><i style="--h:8"></i></span>
             </div>
-            <p class="step-num" aria-hidden="true">2</p>
+            <p class="step-num" aria-hidden="true">02</p>
             <h3>Konuş</h3>
             <p>Cümleyi kafanda nasıl kuruyorsan öyle söyle: Türkçe, İngilizce ya da ikisi karışık. Çevirmeye uğraşma.</p>
           </li>
-          <li class="step reveal">
+          <li class="step reveal" style="--i:2">
             <div class="step-visual" aria-hidden="true">
-              <span class="mini-field">…edip merge'lerim.<span class="caret"></span></span>
+              <span class="mini-field"><span data-step-text>…edip merge'lerim.</span><span class="caret"></span></span>
             </div>
-            <p class="step-num" aria-hidden="true">3</p>
+            <p class="step-num" aria-hidden="true">03</p>
             <h3>Bırak</h3>
             <p>Tuşları bırakınca konuşman yazıya dökülür ve imlecin olduğu yere yazılır. Hangi uygulamada olduğun fark etmez.</p>
           </li>
@@ -214,7 +296,7 @@
     </section>
 
     <!-- 4. Why it's different -->
-    <section class="section section-tint" id="neden" aria-labelledby="neden-title">
+    <section class="section section-alt" id="neden" aria-labelledby="neden-title">
       <div class="container">
         <header class="section-head reveal">
           <p class="eyebrow">Neden</p>
@@ -223,68 +305,59 @@
         </header>
 
         <div class="bento">
-          <article class="card card-mix reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 7h7M7.5 7v10M13 17l3.5-10L20 17m-6-3h5" /></svg>
-            </div>
+          <article class="card card-mix reveal" style="--i:0">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-languages"/></svg></span>
             <h3>İngilizce, İngilizce kalıyor</h3>
             <p>Türkçe kelimeler Türkçe, İngilizce kelimeler İngilizce yazılıyor. Hiçbir şey çevrilmiyor; PR, “çekme isteği” olmuyor.</p>
-            <p class="mix">Tamam, <mark>meeting</mark>’den sonra <mark>PR</mark>’ı <mark>review</mark> edip <mark>merge</mark>’lerim.</p>
+            <p class="mix" data-mix>Tamam, <mark style="--d:0">meeting</mark>’den sonra <mark style="--d:1">PR</mark>’ı <mark style="--d:2">review</mark> edip <mark style="--d:3">merge</mark>’lerim.</p>
             <p class="mix-legend"><span class="mix-swatch" aria-hidden="true"></span>İşaretli kelimeler İngilizce kaldı, gerisi Türkçe.</p>
           </article>
 
-          <article class="card card-offline reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11" rx="2"/><path d="M2 19h20M8 10.5v1M10.7 9v4M13.3 8v6M16 10v2"/></svg>
-            </div>
+          <article class="card card-offline reveal" style="--i:1">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-laptop"/></svg></span>
             <h3>İnternet gerekmiyor</h3>
             <p>Konuşmayı Mac’inin kendisi yazıya döküyor: OpenAI’ın Whisper large-v3 modeli, whisper.cpp ile Apple Silicon GPU’sunda çalışıyor. Ses bilgisayarından hiç çıkmıyor.</p>
-            <ul class="nots">
-              <li>Hesap yok</li>
-              <li>Abonelik yok</li>
-              <li>API anahtarı yok</li>
+            <ul class="chips chips-no">
+              <li><svg class="icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Hesap yok</li>
+              <li><svg class="icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Abonelik yok</li>
+              <li><svg class="icon" width="13" height="13" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>API anahtarı yok</li>
             </ul>
           </article>
 
-          <article class="card reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11M9 8.5h6"/></svg>
-            </div>
+          <article class="card reveal" style="--i:0">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-book"/></svg></span>
             <h3>Kendi sözlüğün</h3>
             <p>Sık kullandığın adları ve terimleri bir kez listele. Model bunları ipucu olarak alıyor.</p>
             <ul class="chips" aria-label="Örnek terimler">
               <li>Slack</li>
               <li>Vercel</li>
               <li>Google Meet</li>
-              <li class="chip-more" aria-label="ve diğerleri">…</li>
+              <li aria-label="ve diğerleri">…</li>
             </ul>
           </article>
 
-          <article class="card reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z"/></svg>
-            </div>
+          <article class="card reveal" style="--i:1">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-moon"/></svg></span>
             <h3>İşin yokken uyuyor</h3>
             <p>Menü çubuğunda bekliyor, kısayola basana kadar ortalıkta görünmüyor. Uyurken işlemciyi kullanmıyor, bellekte de az yer tutuyor.</p>
           </article>
 
-          <article class="card reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 4.5v4M12 15.5v4M4.5 12h4M15.5 12h4M6.7 6.7l2.8 2.8M14.5 14.5l2.8 2.8M17.3 6.7l-2.8 2.8M9.5 14.5l-2.8 2.8"/></svg>
-            </div>
+          <article class="card reveal" style="--i:2">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-asterisk"/></svg></span>
             <h3>Sansür yok</h3>
             <p>Ağzından ne çıktıysa o yazılıyor. Küfür dahil, yıldızsız.</p>
           </article>
 
-          <article class="card card-open reveal">
-            <div class="card-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14"/></svg>
-            </div>
+          <article class="card card-open reveal" style="--i:0">
+            <span class="card-icon" aria-hidden="true"><svg class="icon" width="24" height="24" focusable="false"><use href="#i-code"/></svg></span>
             <div class="card-open-text">
               <h3>Açık kaynak, MIT lisanslı</h3>
               <p>Kodun tamamı açık. Okuyabilir, değiştirebilir, kendin derleyebilirsin. Konuşma tanıma tarafında whisper.cpp var.</p>
             </div>
-            <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">Koda bak</a>
+            <a class="btn btn-secondary btn-compact" href="https://github.com/kaan-gunes/fisli">
+              <svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+              Koda bak
+            </a>
           </article>
         </div>
       </div>
@@ -293,53 +366,102 @@
     <!-- 5. Honest numbers -->
     <section class="section" id="rakamlar" aria-labelledby="rakamlar-title">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head section-head-wide reveal">
           <p class="eyebrow">Rakamlar</p>
           <h2 id="rakamlar-title">Küçük bir test, gerçek cümleler.</h2>
           <p class="section-lede">Projenin kurucusu 30 gerçek, karışık Türkçe-İngilizce cümleyi kendi sesiyle söyledi. M5’li bir MacBook’ta ölçtük.</p>
         </header>
 
-        <div class="numbers reveal">
-          <figure class="meters-figure">
+        <div class="results">
+          <figure class="panel meters-panel reveal" data-play>
             <figcaption>
               <h3>İngilizce terimlerin doğru yazılma oranı</h3>
               <p>Cümlelerde geçen İngilizce terimlerden İngilizce ve doğru yazılanların payı.</p>
             </figcaption>
-            <div class="meters" data-meters>
+            <div class="meters">
               <div class="meter-row">
                 <span class="meter-name">Düz Whisper large-v3</span>
                 <span class="meter-track" aria-hidden="true"><span class="meter-fill" style="--v:75.8"></span></span>
-                <span class="meter-value">%75,8</span>
+                <span class="meter-value" data-count="75.8" data-decimals="1" data-prefix="%">%75,8</span>
               </div>
               <div class="meter-row is-emphasis">
                 <span class="meter-name">Fisli: aynı model, sözlük ve ipucuyla</span>
                 <span class="meter-track" aria-hidden="true"><span class="meter-fill" style="--v:82.1"></span></span>
-                <span class="meter-value">%82,1</span>
+                <span class="meter-value" data-count="82.1" data-decimals="1" data-prefix="%" data-delay=".15">%82,1</span>
               </div>
               <div class="meter-axis" aria-hidden="true"><span>%0</span><span>%50</span><span>%100</span></div>
             </div>
           </figure>
 
-          <ul class="tiles">
-            <li class="tile">
-              <span class="tile-label">Yazıya dökme süresi</span>
-              <span class="tile-value">1,9 sn</span>
-              <span class="tile-note">23 saniyelik bir cümle, tuşu bıraktıktan yaklaşık 1,9 saniye sonra yazılmış oluyor.</span>
-            </li>
-            <li class="tile">
-              <span class="tile-label">Uyurken bellek</span>
-              <span class="tile-value">75 MB</span>
-              <span class="tile-note">Menü çubuğunda beklerken yaklaşık bu kadar bellek kullanıyor.</span>
-            </li>
-            <li class="tile">
-              <span class="tile-label">Uyurken işlemci</span>
-              <span class="tile-value">%0</span>
-              <span class="tile-note">Kısayola basana kadar işlemciyi kullanmıyor.</span>
-            </li>
-          </ul>
+          <div class="boxes">
+            <article class="panel box-time reveal" style="--i:0" data-play>
+              <h3 class="box-label">Yazıya dökme süresi</h3>
+              <p class="box-value"><span data-count="1.9" data-decimals="1" data-suffix=" sn" data-delay="1.75" data-duration=".5">1,9 sn</span></p>
+              <p class="box-note">23 saniyelik bir cümle, tuşu bıraktıktan yaklaşık 1,9 saniye sonra yazılmış oluyor.</p>
+              <div class="timeline" aria-hidden="true">
+                <div class="tl-row">
+                  <span class="tl-label">Cümle · 23 sn</span>
+                  <span class="tl-track"><span class="tl-fill" style="--v:100"></span></span>
+                </div>
+                <div class="tl-row is-accent">
+                  <span class="tl-label">Yazıya dökme · 1,9 sn</span>
+                  <span class="tl-track"><span class="tl-fill" style="--v:8.26"></span></span>
+                </div>
+              </div>
+            </article>
 
-          <p class="caveat">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 9v5M10 6.2v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <article class="panel box-sleep reveal" style="--i:1" data-play>
+              <h3 class="box-label">Uyurken</h3>
+              <div class="monitor">
+                <div class="monitor-bar" aria-hidden="true">
+                  <span class="lights"><i></i><i></i><i></i></span>
+                  <span>Etkinlik Monitörü</span>
+                </div>
+                <table class="monitor-table">
+                  <caption class="visually-hidden">Etkinlik Monitörü, Fisli uyurken</caption>
+                  <thead>
+                    <tr><th scope="col">Süreç Adı</th><th scope="col">% İşlemci</th><th scope="col">Bellek</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><img class="mark mark-18" src="assets/icon.svg" alt="" width="18" height="18">Fisli</th>
+                      <td>0,0</td>
+                      <td>75 MB</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="cpu">
+                  <p class="cpu-title" aria-hidden="true">İşlemci Yükü</p>
+                  <div class="cpu-chart" aria-hidden="true">
+                    <span class="cpu-base"></span>
+                    <span class="cpu-mark cpu-mark-press"></span>
+                    <span class="cpu-mark cpu-mark-release"></span>
+                    <span class="cpu-keys">
+                      <kbd class="key key-tiny"><svg class="icon" width="11" height="11" focusable="false"><use href="#i-globe"/></svg>fn</kbd>
+                      <kbd class="key key-tiny"><svg class="icon" width="11" height="11" focusable="false"><use href="#i-control"/></svg></kbd>
+                      <kbd class="key key-tiny"><svg class="icon" width="11" height="11" focusable="false"><use href="#i-option"/></svg></kbd>
+                    </span>
+                    <span class="cpu-release">bırak</span>
+                    <svg class="cpu-line" viewBox="0 0 699 58" preserveAspectRatio="none" focusable="false"><path d="M0 52h350c16.5 0 16.5-42 38.5-42 22 0 29.7 42 71.5 42h239"/></svg>
+                  </div>
+                  <p class="visually-hidden">İşlemci yükü çizgisi: uyurken düz. fn, Control ve Option basılıyken kısa bir tümsek yapıyor, tuşlar bırakılınca yeniden tabana iniyor.</p>
+                </div>
+              </div>
+              <div class="sleep-notes">
+                <div>
+                  <h4>Uyurken bellek</h4>
+                  <p>Menü çubuğunda beklerken yaklaşık bu kadar bellek kullanıyor.</p>
+                </div>
+                <div>
+                  <h4>Uyurken işlemci</h4>
+                  <p>Kısayola basana kadar işlemciyi kullanmıyor.</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <p class="caveat reveal">
+            <svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>
             <span>Bunlar kendi küçük testimizin sonuçları, bağımsız bir karşılaştırma değil: tek konuşmacı, 30 cümle, tek bir Mac. Senin sesinde ve Mac’inde sonuç farklı çıkabilir.</span>
           </p>
         </div>
@@ -347,7 +469,7 @@
     </section>
 
     <!-- 6. FAQ -->
-    <section class="section section-tint" id="sss" aria-labelledby="sss-title">
+    <section class="section section-alt" id="sss" aria-labelledby="sss-title">
       <div class="container faq-layout">
         <header class="section-head reveal">
           <p class="eyebrow">SSS</p>
@@ -355,52 +477,94 @@
         </header>
 
         <div class="faq reveal">
-          <details>
+          <details open>
             <summary>Gerçekten internetsiz mi çalışıyor?</summary>
-            <p>Evet. Konuşma tanıma Mac’inde çalışıyor, ses bilgisayardan çıkmıyor. İnternet yalnız ilk açılışta, konuşma modelini bir kez indirmek için gerekiyor. Hesap, abonelik ya da API anahtarı yok.</p>
+            <div class="faq-answer"><p>Evet. Konuşma tanıma Mac’inde çalışıyor, ses bilgisayardan çıkmıyor. İnternet yalnız ilk açılışta, konuşma modelini bir kez indirmek için gerekiyor. Hesap, abonelik ya da API anahtarı yok.</p></div>
           </details>
           <details>
             <summary>Hangi Mac’lerde çalışıyor?</summary>
-            <p>Apple Silicon işlemcili Mac’lerde (M1 ve sonrası), macOS 14 ya da daha yeni bir sürümle. Intel işlemcili Mac’lerde çalışmıyor.</p>
+            <div class="faq-answer"><p>Apple Silicon işlemcili Mac’lerde (M1 ve sonrası), macOS 14 ya da daha yeni bir sürümle. Intel işlemcili Mac’lerde çalışmıyor.</p></div>
           </details>
           <details>
             <summary>İndirme ne kadar büyük?</summary>
-            <p>Asıl boyut konuşma modelinde: Whisper large-v3, 1,1 GB. İlk açılışta bir kez iniyor.</p>
+            <div class="faq-answer"><p>Asıl boyut konuşma modelinde: Whisper large-v3, 1,1 GB. İlk açılışta bir kez iniyor.</p></div>
           </details>
           <details>
             <summary>Kısayolu değiştirebilir miyim?</summary>
-            <p>Evet. Varsayılan kısayol fn + Control + Option. Ayarlar’dan Control + Option, sağ ⌘, sağ ⌥ ya da tek başına fn seçebilirsin. İstersen fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından kendi kombinasyonunu da kaydedebilirsin.</p>
+            <div class="faq-answer"><p>Evet. Varsayılan kısayol fn + Control + Option. Ayarlar’dan Control + Option, sağ ⌘, sağ ⌥ ya da tek başına fn seçebilirsin. İstersen fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından kendi kombinasyonunu da kaydedebilirsin.</p></div>
           </details>
           <details>
             <summary>Windows sürümü var mı?</summary>
-            <p>Henüz yok, yakında. Şimdilik yalnız Mac’te çalışıyor.</p>
+            <div class="faq-answer"><p>Henüz yok, yakında. Şimdilik yalnız Mac’te çalışıyor.</p></div>
           </details>
           <details>
             <summary>Küfürleri sansürlüyor mu?</summary>
-            <p>Hayır. Ne söylediysen o yazılıyor, yıldız koymadan.</p>
+            <div class="faq-answer"><p>Hayır. Ne söylediysen o yazılıyor, yıldız koymadan.</p></div>
           </details>
           <details>
             <summary>Ücretsiz mi?</summary>
-            <p>Evet. MIT lisanslı, açık kaynak bir proje. Ücret, hesap ya da abonelik yok.</p>
+            <div class="faq-answer"><p>Evet. MIT lisanslı, açık kaynak bir proje. Ücret, hesap ya da abonelik yok.</p></div>
           </details>
         </div>
       </div>
     </section>
 
-    <!-- Closing call to action -->
-    <section class="section cta" aria-labelledby="cta-title">
+    <!-- Closing call to action, then the sun comes back up at the end of the page -->
+    <section class="cta" aria-labelledby="cta-title" data-scene="end">
       <div class="container cta-inner reveal">
-        <span class="cta-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <img class="mark mark-76" src="assets/icon.svg" alt="" width="76" height="76">
         <h2 id="cta-title">Meeting’den önce bir dene.</h2>
         <p>Ücretsiz, açık kaynak ve internetsiz. Apple Silicon işlemcili bir Mac ve macOS 14 yeterli.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/kaan-gunes/fisli/releases">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="icon" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
             Mac için indir
           </a>
-          <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">GitHub’da gör</a>
+          <a class="btn btn-secondary" href="https://github.com/kaan-gunes/fisli">
+            <svg class="icon" width="19" height="19" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+            GitHub’da gör
+          </a>
         </div>
         <p class="fine">İlk açılışta konuşma modeli bir kez iniyor (1,1 GB). Windows sürümü yakında.</p>
+      </div>
+
+      <div class="end-scene" aria-hidden="true">
+        <div class="end-sky">
+          <div class="sun-stage sun-stage--end">
+            <div class="sun-haze" data-sun-haze></div>
+            <div class="sun-clip">
+              <div class="sun-body" data-sun-body>
+                <svg class="sun" viewBox="0 0 340 340" focusable="false">
+                  <defs>
+                    <linearGradient id="sun-grad-end" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#FFE0BC"/>
+                      <stop offset=".2" stop-color="#FFB25B"/>
+                      <stop offset=".34" stop-color="#FF9670"/>
+                      <stop offset=".44" stop-color="#FF7A3D"/>
+                      <stop offset=".52" stop-color="#E0592A"/>
+                    </linearGradient>
+                    <mask id="sun-cuts-end" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="340">
+                      <rect width="340" height="340" fill="#fff"/>
+                      <g fill="#000" data-sun-cuts data-from="70" data-to="178" data-min="1" data-max="15" data-period="8">
+                        <rect x="0" y="88" width="340" height="11"/>
+                        <rect x="0" y="119" width="340" height="12"/>
+                        <rect x="0" y="146" width="340" height="12"/>
+                      </g>
+                    </mask>
+                  </defs>
+                  <circle cx="170" cy="170" r="170" fill="url(#sun-grad-end)" mask="url(#sun-cuts-end)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="horizon horizon--end"></div>
+        <div class="end-ground">
+          <canvas class="grid-canvas" data-grid data-depth="2.8" data-spacing=".0833" data-spacing-min="40" data-spacing-max="120"></canvas>
+          <noscript>
+            <svg class="grid-fallback" viewBox="0 0 1440 114" preserveAspectRatio="xMidYMin slice" focusable="false"><path fill="none" stroke="#E0592A" stroke-width="1.2" opacity=".45" d="M0 2.4h1440m-1440 3.1h1440m-1440 4.2h1440m-1440 5.5h1440m-1440 7.4h1440m-1440 9.6h1440m-1440 12.8h1440m-1440 17h1440m-1440 22.4h1440m-720-84.4l-2880 114m2880-114l-2760 114m2760-114l-2640 114m2640-114l-2520 114m2520-114l-2400 114m2400-114l-2280 114m2280-114l-2160 114m2160-114l-2040 114m2040-114l-1920 114m1920-114l-1800 114m1800-114l-1680 114m1680-114l-1560 114m1560-114l-1440 114m1440-114l-1320 114m1320-114l-1200 114m1200-114l-1080 114m1080-114l-960 114m960-114l-840 114m840-114l-720 114m720-114l-600 114m600-114l-480 114m480-114l-360 114m360-114l-240 114m240-114l-120 114m120-114l0 114m0-114l120 114m-120-114l240 114m-240-114l360 114m-360-114l480 114m-480-114l600 114m-600-114l720 114m-720-114l840 114m-840-114l960 114m-960-114l1080 114m-1080-114l1200 114m-1200-114l1320 114m-1320-114l1440 114m-1440-114l1560 114m-1560-114l1680 114m-1680-114l1800 114m-1800-114l1920 114m-1920-114l2040 114m-2040-114l2160 114m-2160-114l2280 114m-2280-114l2400 114m-2400-114l2520 114m-2520-114l2640 114m-2640-114l2760 114m-2760-114l2880 114"/></svg>
+          </noscript>
+        </div>
       </div>
     </section>
   </main>
@@ -410,18 +574,18 @@
     <div class="container footer-grid">
       <div class="footer-brand">
         <a class="brand" href="#top">
-          <img src="assets/icon.svg" alt="" width="28" height="28">
-          <span>Fisli</span>
+          <img class="mark mark-32" src="assets/icon.svg" alt="" width="32" height="32">
+          <span class="wordmark">Fisli</span>
         </a>
         <p>Mac için çevrim dışı dikte. Açık kaynak, MIT lisanslı.</p>
         <!-- NAME-SPECIFIC: rewrite or delete this line if the name changes -->
         <p class="name-origin" data-name-origin>Adı, Türkçe “fısıldamak” fiilinden geliyor.</p>
       </div>
-      <div>
+      <div class="footer-col">
         <h2 class="footer-title">Teşekkürler</h2>
         <p>Konuşma tanıma <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a> üzerine kurulu. Kısayol ve yapıştırma yaklaşımı açık kaynak <a href="https://github.com/zeyadelosherey/tapwisper-desktop">TapWisper</a> projesinden uyarlandı.</p>
       </div>
-      <div>
+      <div class="footer-col footer-links-col">
         <h2 class="footer-title">Bağlantılar</h2>
         <ul class="footer-links">
           <li><a href="https://github.com/kaan-gunes/fisli">GitHub</a></li>
