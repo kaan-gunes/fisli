@@ -26,9 +26,9 @@ Erken bir sürüm (0.1.0). Uygulama Apple Developer ID ile imzalanmadı ve notar
 
 ## Kurulum
 
-Henüz yayımlanmış bir sürüm yok; şimdilik [kaynaktan derlemek](#kaynaktan-derleme) gerekiyor. Sürüm çıkınca DMG dosyası GitHub'daki [Releases](https://github.com/kaan-gunes/fisli/releases) sayfasına konacak. DMG ile kurulum şöyle:
+Son sürümü [Fisli.dmg](https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg) olarak indir. Sürüm notları GitHub'daki [Releases](https://github.com/kaan-gunes/fisli/releases) sayfasında. Kurulum şöyle:
 
-1. `Fisli-<sürüm>.dmg` dosyasını aç, Fisli'yi yanındaki **Applications** klasörüne sürükle.
+1. `Fisli.dmg` dosyasını aç, Fisli'yi yanındaki **Applications** klasörüne sürükle.
 2. Fisli'yi disk görüntüsünün içinden değil, Uygulamalar klasöründen aç. İzinler Uygulamalar'daki Fisli'ye verilir.
 3. Fisli notarize edilmediği için macOS ilk açılışta onu doğrulayamadığını söyler ve açmaz. Bir kez izin vermek yeter:
    - **macOS 14:** Fisli'ye sağ tıkla, **Aç**'ı seç, çıkan pencerede yine **Aç**'a bas.

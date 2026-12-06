@@ -88,6 +88,8 @@ scripts/make-dmg.sh        # build/Fisli-<sürüm>.dmg
 
 Sürüm `Resources/Info.plist`'teki `CFBundleShortVersionString`'ten okunur. DMG'de Fisli.app ve Applications kısayolu var; yalnız macOS'in kendi `hdiutil`'i kullanılır.
 
+Release'e DMG `Fisli.dmg` adıyla yüklenir (`scripts/make-dmg.sh` çıktısı `Fisli-<sürüm>.dmg`; yüklemeden önce adı değişir). Sitedeki indir düğmeleri ve kök README `releases/latest/download/Fisli.dmg` adresine bağlanıyor, o yüzden bu ad değişmemeli ve sürüm "pre-release" işaretlenmemeli: GitHub'ın "latest" bağlantısı ön sürümleri atlıyor.
+
 Herkese açık dağıtım için bu yetmez. Fisli şimdi yerel sertifikayla (ya da ad-hoc) imzalanıyor ve Apple bu imzayı tanımıyor, o yüzden başka Mac'lerde ilk açılışta Gatekeeper uyarısı çıkıyor (nasıl geçileceği kök README'deki Kurulum bölümünde). Uyarısız açılması için gerekenler henüz kurulmadı:
 
 - Apple Developer Program üyeliği (yıllık ücretli) ve "Developer ID Application" sertifikası.
