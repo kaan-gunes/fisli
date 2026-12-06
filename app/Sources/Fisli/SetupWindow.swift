@@ -9,7 +9,8 @@ final class SetupWindowController {
       AnyView(
         SetupView(
           permissions: permissions, store: .shared, downloader: .shared,
-          onDone: { [unowned self] in host.close() }))
+          // self.host: yerel host'u kendi başlatıcısında yakalamak Swift 6.3'te derleme hatası
+          onDone: { [unowned self] in self.host.close() }))
     }
     host.onClose = { [unowned self] in permissions.stop() }
     return host
