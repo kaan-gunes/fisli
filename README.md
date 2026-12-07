@@ -1,8 +1,8 @@
 # Fisli
 
-> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold fn+Control+Option (or a combination you pick in Settings), speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine.
+> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold fn+Control+Option (or a combination you pick in Settings), speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine. Free and open source (MIT); needs an Apple Silicon Mac with macOS 14 or later.
 
-Fisli, Türkçe ile İngilizceyi karıştırarak konuşanlar için internetsiz çalışan bir macOS dikte aracı. Menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
+Fisli, Türkçe konuşup araya İngilizce terim katanlar için internetsiz çalışan, ücretsiz ve açık kaynak (MIT) bir macOS dikte uygulaması. Türkçe kelimeleri Türkçe, İngilizce terimleri İngilizce yazar, hiçbir şeyi çevirmez. Konuşma tanıma Mac'in içinde Whisper large-v3 ile yapılır, ses bilgisayardan çıkmaz. Uygulama menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
 
 Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
 
@@ -13,6 +13,7 @@ Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
 - Metin panoya konup Cmd+V ile yapıştırılır, sonra pano eski hâline döner. Türkçe F ve Dvorak gibi klavye düzenlerinde de doğru tuş gönderilir.
 - Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için düzeltme kuralı eklenebilir: `Git Hub → GitHub`.
 - Bir süre kullanılmayınca model bellekten atılır. Fisli boşta yaklaşık 75 MB bellek kullanır, işlemciyi kullanmaz.
+- Varsayılan giriş Bluetooth kulaklıksa (AirPods gibi) kayıt Mac'in kendi mikrofonundan yapılır. Kulaklık görüşme moduna geçmez, müzik bozulmadan çalmaya devam eder. Ayarlar'dan kapatılabilir.
 
 ## Durum
 

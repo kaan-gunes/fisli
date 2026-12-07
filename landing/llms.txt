@@ -1,0 +1,87 @@
+# Fisli
+
+> Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı çalışan, ücretsiz ve açık kaynak (MIT) bir dikte uygulaması. Kısayolu basılı tutup konuşuyorsun, bırakınca söylediğin imlecin olduğu yere yazılıyor. Türkçe kelimeler Türkçe, İngilizce terimler İngilizce kalıyor. Konuşma tanıma Mac’in içinde Whisper large-v3 ve whisper.cpp ile yapılıyor, ses bilgisayardan çıkmıyor. Apple Silicon işlemcili bir Mac ve macOS 14 ya da sonrası gerekiyor.
+
+Sürüm 0.1.0, erken sürüm. Geliştiren: Kaan Güneş. Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
+
+### Ne işe yarıyor, kimin için
+
+Fisli, iş konuşmasında Türkçe cümlenin içine İngilizce terim katanlar için yapıldı. Bu konuşmaya plaza Türkçesi ya da code-switching deniyor. “Tamam, meeting’den sonra PR’ı review edip merge’lerim.” cümlesinde meeting, PR, review ve merge İngilizce yazılıyor, Türkçe ekler Türkçe kalıyor. Hiçbir şey çevrilmiyor, PR “çekme isteği” olmuyor.
+
+Uygulama menü çubuğunda bekliyor. E-posta, mesajlaşma, editör ya da terminal, hangi uygulamadaysan metni imlecin olduğu yere yazıyor. Sansür yok, küfürler de söylendiği gibi yazılıyor.
+
+### Nasıl çalışıyor
+
+1. Varsayılan kısayol fn + Control + Option. Üçünü birlikte basılı tutunca ekranın altında küçük bir gösterge beliriyor ve mikrofon açılıyor.
+2. Türkçe, İngilizce ya da ikisi karışık konuşuyorsun.
+3. Tuşları bırakınca ses, aynı Mac’te çalışan whisper.cpp’ye gidiyor. Model, OpenAI’ın Whisper large-v3 modeli (q5_0). Apple Silicon GPU’sunda Metal ile çalışıyor. Dil Türkçeye sabit.
+4. Whisper’a ipucu olarak kişisel sözlük ve İngilizce terimleri Türkçe ekleriyle kullanan örnek cümleler gidiyor. Bu sayede “push’ladım”, “Slack’ten” gibi kelimelerde terim İngilizce yazılıyor, ek Türkçe kalıyor.
+5. Metin panoya konup Cmd+V ile imlecin olduğu yere yapıştırılıyor, ardından pano eski haline dönüyor. Türkçe F ve Dvorak gibi klavye düzenlerinde de doğru tuş gönderiliyor.
+
+Kısayol basılıyken başka bir tuşa basılırsa kayıt iptal oluyor, 0,4 saniyeden kısa basışlar da yok sayılıyor. Böylece normal kısayollar bozulmuyor.
+
+Model bir süre kullanılmayınca (varsayılan 10 dakika) bellekten atılıyor. Fisli boşta yaklaşık 75 MB bellek kullanıyor, işlemciyi kullanmıyor.
+
+Varsayılan giriş AirPods gibi bir Bluetooth kulaklıksa Fisli kulaklığın mikrofonunu açmıyor, Mac’in kendi mikrofonundan kaydediyor (Mac’te mikrofon yoksa kablolu bir mikrofondan). Böylece kulaklık görüşme moduna geçmiyor, müzik boğuklaşmadan çalmaya devam ediyor. Bu davranış Ayarlar’dan kapatılabiliyor.
+
+### Doğruluk
+
+Geliştiricinin kendi küçük testinde (tek konuşmacı, 30 karışık Türkçe-İngilizce cümle, M5 işlemcili bir Mac) İngilizce terimlerin doğru yazılma oranı düz Whisper large-v3 ile %75,8, Fisli ile %82,1 çıktı. İkisinde de model aynı, fark sözlükten ve ipucundan geliyor. Bu bağımsız bir karşılaştırma değil, başka ses ve mikrofonda sonuç farklı çıkabilir.
+
+### Gereksinimler
+
+- Apple Silicon (M1 ve sonrası) işlemcili bir Mac. Intel işlemcili Mac’lerde çalışmıyor.
+- macOS 14 (Sonoma) ya da sonrası.
+- Konuşma modeli için 1,1 GB disk alanı.
+- İnternet yalnız ilk açılışta, modeli bir kez indirmek için gerekiyor.
+- Windows sürümü henüz yok.
+
+### Gizlilik
+
+- Model indikten sonra Fisli ağa çıkmıyor. Ağı yalnız modeli Hugging Face’ten indirmek için kullanıyor.
+- Ses Mac’ten hiç çıkmıyor, 127.0.0.1 üzerinden aynı Mac’te çalışan whisper-server’a gidiyor.
+- Ses yalnız bellekte tutuluyor, diske yazılmıyor.
+- Günlük dosyası (~/Library/Logs/Fisli.log) yalnız süreleri ve hataları tutuyor, söylenen metni yazmıyor.
+- Hesap, abonelik ya da API anahtarı yok.
+- Yapıştırma için metin yarım saniyeliğine panoya konuyor, sonra panonun eski içeriği geri geliyor. Pano geçmişi tutan bir uygulama varsa metin orada da görünebilir.
+
+### Kurulum
+
+1. [Fisli.dmg](https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg) dosyasını indir.
+2. Disk görüntüsünü açıp uygulamayı yanındaki Applications klasörüne sürükle. Uygulamayı disk görüntüsünün içinden değil, Uygulamalar klasöründen aç.
+3. Uygulama henüz Apple’ın denetiminden (notarization) geçmedi. Bu yüzden macOS ilk açılışta onu doğrulayamadığını söylüyor ve açmıyor. Bir kez izin vermek yetiyor:
+   - macOS 14: Uygulamaya sağ tıkla, “Aç”ı seç, çıkan pencerede yine “Aç”a bas.
+   - macOS 15 ve sonrası: Uyarıyı kapat, Sistem Ayarları → Gizlilik ve Güvenlik’i aç. Sayfanın altındaki “Yine de Aç” düğmesine bas, parolanı gir, gelen pencerede bir kez daha “Aç” de.
+4. İlk açılışta Kurulum penceresi geliyor: mikrofon izni, Erişilebilirlik izni (kısayolu dinlemek ve metni yapıştırmak için), model indirme (1,1 GB) ve kısa bir deneme.
+
+### Ayarlar
+
+Ayarlar menüden açılıyor (⌘,), her değişiklik hemen geçerli oluyor.
+
+- Kısayol: fn ⌃ ⌥ (varsayılan), ⌃⌥, sağ ⌘, sağ ⌥, tek başına fn ya da fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından kaydettiğin bir kombinasyon.
+- Sözlük: sık kullandığın adlar ve terimler, her satıra bir tane. Whisper’a ipucu olarak gidiyor.
+- Düzeltmeler: Whisper’ın hep aynı biçimde yanlış yazdığı kelimeler için “Git Hub → GitHub” gibi kurallar. Yalnız kelimenin tamamı değişiyor, arkasındaki Türkçe ek korunuyor.
+- Model: Whisper large-v3 (q5_0, 1,1 GB). Yüklü değilse buradan indiriliyor.
+- Mikrofon: Bluetooth kulaklık bağlıyken Mac’in kendi mikrofonunu kullan (varsayılan açık).
+- Uyku süresi: Model kaç dakika kullanılmayınca bellekten atılsın (1 ile 120 arası, varsayılan 10).
+- Oturum açılınca başlat.
+
+Ayarlar ~/Library/Application Support/Fisli/config.json dosyasında duruyor.
+
+## Bağlantılar
+
+- [Fisli.dmg, son sürüm](https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg): macOS için disk görüntüsü, doğrudan iniyor.
+- [GitHub deposu](https://github.com/kaan-gunes/fisli): kaynak kod ve README (kurulum, kullanım, doğruluk, gizlilik).
+- [Teknik belge](https://github.com/kaan-gunes/fisli/blob/main/app/README.md): nasıl çalıştığı, ayarlar ve config.json, model, geliştirme ve dağıtım.
+- [Sürümler](https://github.com/kaan-gunes/fisli/releases): sürüm notları ve indirmeler.
+- [Ölçüm düzeneği](https://github.com/kaan-gunes/fisli/blob/main/tr-en-bench/README.md): doğruluk ölçümünün yöntemi.
+- [Tanıtım sayfası](https://kaan-gunes.github.io/fisli/): Türkçe tanıtım ve sık sorulanlar.
+- [Lisans](https://github.com/kaan-gunes/fisli/blob/main/LICENSE): MIT.
+
+## English
+
+Fisli is a free, open-source (MIT) offline Turkish dictation app for Mac, built for people who speak Turkish mixed with English terms (code-switching). Hold fn + Control + Option, speak, release, and the text is pasted at the cursor in any app. Turkish words stay Turkish and English terms stay English; nothing is translated. It turns Turkish speech to text on macOS with OpenAI's Whisper large-v3 (q5_0), run locally through whisper.cpp on the Apple Silicon GPU (Metal). After a one-time 1.1 GB model download it works without internet, and audio never leaves the Mac. Requires an Apple Silicon Mac (M1 or later) with macOS 14 or later. When Bluetooth earbuds such as AirPods are the default input, Fisli records from the Mac's built-in microphone, so the earbuds don't drop to call quality and music keeps playing normally. Version 0.1.0 is not notarized yet: on first launch, allow it once in System Settings → Privacy & Security → Open Anyway (on macOS 14, right-click the app and choose Open).
+
+- [Download Fisli.dmg](https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg): latest release, Apple Silicon, macOS 14 or later.
+- [Source code and README](https://github.com/kaan-gunes/fisli): the README opens with an English summary.
+- [Releases](https://github.com/kaan-gunes/fisli/releases): release notes.

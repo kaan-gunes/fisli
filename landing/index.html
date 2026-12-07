@@ -1,22 +1,35 @@
 <!doctype html>
 <!--
   PRODUCT NAME
-  The name "Fisli" appears ONLY in this file, always as the bare token Fisli.
+  Within landing/, the name "Fisli" appears ONLY in this file (the JSON-LD
+  block in the head included) and in llms.txt, always as the bare token Fisli.
   It never carries a Turkish case suffix after an apostrophe, so a rename
-  needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css and
-  main.js contain no product name. The lowercase wordmark in the header and
-  footer comes from CSS (text-transform), the markup still says Fisli.
+  needs no grammar fixes (Turkish suffixes follow vowel harmony). styles.css,
+  main.js and sitemap.xml contain no product name. The lowercase wordmark in
+  the header and footer comes from CSS (text-transform), the markup still says
+  Fisli.
 
-  To rename, replace the token in this one file, e.g. on macOS:
-    sed -i '' 's/Fisli/YeniAd/g' index.html
+  To rename, replace the token in both files together, e.g. on macOS:
+    sed -i '' 's/Fisli/YeniAd/g' index.html llms.txt
   then rewrite or delete the single element marked data-name-origin
-  (the footer line that explains where the name comes from).
+  (the footer line that explains where the name comes from). The sed also
+  rewrites the Fisli.dmg download links, so rename the release asset to match
+  (see LINKS).
 
   LANGUAGE
   All visible copy (including the demo sentences and hints in the #demo-copy
   JSON block) lives in this file. For an English version, copy this file to
   en/index.html, translate it, and point both files at the same styles.css and
-  main.js.
+  main.js. Give the copy its own canonical URL, og:url and JSON-LD.
+
+  SEARCH AND AI ENGINES
+  The canonical URL https://kaan-gunes.github.io/fisli/ is written in the head
+  (canonical, og:url, JSON-LD), in sitemap.xml and in llms.txt. If the site
+  moves to its own domain, change it in all of them. The JSON-LD block at the
+  end of the head repeats every FAQ (#sss) question and answer word for word,
+  and llms.txt restates the page's facts (version, requirements, model size,
+  privacy) for AI answer engines. When the FAQ or one of those facts changes,
+  update them too and set lastmod in sitemap.xml to the day of the change.
 
   LINKS
   GitHub links point to https://github.com/kaan-gunes/fisli. Download buttons
@@ -39,15 +52,18 @@
   <meta name="theme-color" content="#140A0C">
 
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kaan-gunes.github.io/fisli/">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="Fisli">
   <meta property="og:title" content="Fisli · Nasıl konuşuyorsan öyle yazılsın">
   <meta property="og:description" content="Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte. Ücretsiz ve açık kaynak.">
-  <!-- TODO(launch): add og:url and og:image (1200×630 PNG) once the domain exists -->
+  <!-- TODO(launch): add og:image (1200×630 PNG, absolute URL) -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Fisli · Nasıl konuşuyorsan öyle yazılsın">
   <meta name="twitter:description" content="Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte.">
 
+  <link rel="canonical" href="https://kaan-gunes.github.io/fisli/">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,6 +77,175 @@
     })(document.documentElement);
   </script>
   <script src="main.js" defer></script>
+  <!-- Structured data for search and AI answer engines. The FAQPage entries
+       repeat the visible FAQ (#sss) word for word: change both together. -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://kaan-gunes.github.io/fisli/#app",
+          "name": "Fisli",
+          "description": "Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı çalışan dikte uygulaması. Kısayola basılı tutup konuşuyorsun, bırakınca söylediğin imlecin olduğu yere yazılıyor. Konuşma tanıma Mac’in içinde Whisper large-v3 ve whisper.cpp ile yapılıyor, ses bilgisayardan çıkmıyor.",
+          "applicationCategory": "UtilitiesApplication",
+          "applicationSubCategory": "Dikte",
+          "operatingSystem": "macOS 14+",
+          "processorRequirements": "Apple Silicon (M1 ve sonrası)",
+          "softwareRequirements": "macOS 14 (Sonoma) ya da sonrası",
+          "storageRequirements": "Konuşma modeli için 1,1 GB (Whisper large-v3, ilk açılışta bir kez iniyor)",
+          "softwareVersion": "0.1.0",
+          "downloadUrl": "https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg",
+          "releaseNotes": "https://github.com/kaan-gunes/fisli/releases",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "TRY"
+          },
+          "isAccessibleForFree": true,
+          "license": "https://opensource.org/license/mit",
+          "inLanguage": "tr",
+          "url": "https://kaan-gunes.github.io/fisli/",
+          "sameAs": [
+            "https://github.com/kaan-gunes/fisli"
+          ],
+          "author": {
+            "@type": "Person",
+            "@id": "https://kaan-gunes.github.io/fisli/#author",
+            "name": "Kaan Güneş",
+            "url": "https://github.com/kaan-gunes"
+          },
+          "featureList": [
+            "Türkçe kelimeler Türkçe, İngilizce kelimeler İngilizce yazılıyor, hiçbir şey çevrilmiyor",
+            "Kısayola basılı tut, konuş, bırak: metin imlecin olduğu yere yazılır",
+            "İnternet gerekmiyor, ses Mac’ten hiç çıkmıyor",
+            "Whisper large-v3, whisper.cpp ile Apple Silicon GPU’sunda çalışıyor",
+            "Kendi sözlüğün: sık kullandığın adlar ve terimler modele ipucu olarak gidiyor",
+            "Bluetooth kulaklık bağlıyken Mac’in kendi mikrofonundan kaydediyor, müzik boğuklaşmıyor",
+            "Menü çubuğunda uyuyor, uyurken işlemciyi kullanmıyor",
+            "Hesap, abonelik ya da API anahtarı yok"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://kaan-gunes.github.io/fisli/#website",
+          "url": "https://kaan-gunes.github.io/fisli/",
+          "name": "Fisli",
+          "description": "Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı dikte. Kısayola basılı tut, konuş, bırak; söylediğin imlecin olduğu yere yazılsın. Ücretsiz ve açık kaynak.",
+          "inLanguage": "tr",
+          "about": {
+            "@id": "https://kaan-gunes.github.io/fisli/#app"
+          },
+          "publisher": {
+            "@id": "https://kaan-gunes.github.io/fisli/#author"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://kaan-gunes.github.io/fisli/#sss",
+          "url": "https://kaan-gunes.github.io/fisli/",
+          "name": "Sık sorulanlar",
+          "inLanguage": "tr",
+          "isPartOf": {
+            "@id": "https://kaan-gunes.github.io/fisli/#website"
+          },
+          "about": {
+            "@id": "https://kaan-gunes.github.io/fisli/#app"
+          },
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Gerçekten internetsiz mi çalışıyor?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Evet. Konuşma tanıma Mac’inde çalışıyor, ses bilgisayardan çıkmıyor. İnternet yalnız ilk açılışta, konuşma modelini bir kez indirmek için gerekiyor. Hesap, abonelik ya da API anahtarı yok."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Sesimi ya da yazdıklarımı saklıyor mu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Hayır. Ses yalnız bellekte duruyor, diske yazılmıyor. Günlüğe de yalnız süreler ve hatalar giriyor, söylediğin metin girmiyor. Yapıştırma için metin yarım saniyeliğine panoya konuyor, ardından panonun eski içeriği geri geliyor. Pano geçmişi tutan bir uygulaman varsa metni orada da görebilirsin."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Hangi Mac’lerde çalışıyor?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Apple Silicon işlemcili Mac’lerde (M1 ve sonrası), macOS 14 ya da daha yeni bir sürümle. Intel işlemcili Mac’lerde çalışmıyor."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Her uygulamada çalışıyor mu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Evet, metin yapıştırabildiğin her yerde: e-posta, mesajlaşma, editör ya da terminal. Fisli konuşmanı yazıya döküp panoya koyuyor ve Cmd+V ile imlecin olduğu yere yapıştırıyor. Klavyen Türkçe F ya da Dvorak olsa da doğru tuşa basıyor. Kısayolu dinlemek ve yapıştırmak için ilk açılışta Erişilebilirlik izni istiyor."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Açarken macOS uyarı veriyor, ne yapmalıyım?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Fisli henüz Apple’ın denetiminden (notarization) geçmedi, bu yüzden macOS ilk açılışta uygulamayı doğrulayamadığını söylüyor ve açmıyor. Bir kez izin vermen yeter. Uygulamayı indirdiğin dosyadan Uygulamalar klasörüne sürükle ve oradan aç. Uyarıyı kapat, Sistem Ayarları → Gizlilik ve Güvenlik’e gir, sayfanın altındaki “Yine de Aç” düğmesine bas. macOS 14’te uygulamaya sağ tıklayıp “Aç” demen de yeter."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "İndirme ne kadar büyük?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Asıl boyut konuşma modelinde: Whisper large-v3, 1,1 GB. İlk açılışta bir kez iniyor."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kısayolu değiştirebilir miyim?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Evet. Varsayılan kısayol fn + Control + Option. Ayarlar’dan Control + Option, sağ ⌘, sağ ⌥ ya da tek başına fn seçebilirsin. İstersen fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından kendi kombinasyonunu da kaydedebilirsin."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "AirPods gibi Bluetooth kulaklık bağlıyken müzik bozuluyor mu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Hayır. Varsayılan giriş Bluetooth kulaklıksa Fisli kulaklığın mikrofonunu açmıyor, Mac’in kendi mikrofonundan kaydediyor (Mac’te mikrofon yoksa kablolu bir mikrofondan). Böylece kulaklık görüşme moduna geçmiyor, müzik boğuklaşmadan çalmaya devam ediyor. Baştan böyle ayarlı, istersen Ayarlar’dan kapatabilirsin."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Windows sürümü var mı?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Henüz yok, yakında. Şimdilik yalnız Mac’te çalışıyor."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Küfürleri sansürlüyor mu?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Hayır. Ne söylediysen o yazılıyor, yıldız koymadan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Ücretsiz mi?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Evet. MIT lisanslı, açık kaynak bir proje. Ücret, hesap ya da abonelik yok."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
   <!-- Icon sprite: Lucide icons (ISC licence) and the app mark's five bars -->
@@ -496,12 +681,20 @@
             <div class="faq-answer"><p>Evet. Konuşma tanıma Mac’inde çalışıyor, ses bilgisayardan çıkmıyor. İnternet yalnız ilk açılışta, konuşma modelini bir kez indirmek için gerekiyor. Hesap, abonelik ya da API anahtarı yok.</p></div>
           </details>
           <details>
+            <summary>Sesimi ya da yazdıklarımı saklıyor mu?</summary>
+            <div class="faq-answer"><p>Hayır. Ses yalnız bellekte duruyor, diske yazılmıyor. Günlüğe de yalnız süreler ve hatalar giriyor, söylediğin metin girmiyor. Yapıştırma için metin yarım saniyeliğine panoya konuyor, ardından panonun eski içeriği geri geliyor. Pano geçmişi tutan bir uygulaman varsa metni orada da görebilirsin.</p></div>
+          </details>
+          <details>
             <summary>Hangi Mac’lerde çalışıyor?</summary>
             <div class="faq-answer"><p>Apple Silicon işlemcili Mac’lerde (M1 ve sonrası), macOS 14 ya da daha yeni bir sürümle. Intel işlemcili Mac’lerde çalışmıyor.</p></div>
           </details>
           <details>
+            <summary>Her uygulamada çalışıyor mu?</summary>
+            <div class="faq-answer"><p>Evet, metin yapıştırabildiğin her yerde: e-posta, mesajlaşma, editör ya da terminal. Fisli konuşmanı yazıya döküp panoya koyuyor ve Cmd+V ile imlecin olduğu yere yapıştırıyor. Klavyen Türkçe F ya da Dvorak olsa da doğru tuşa basıyor. Kısayolu dinlemek ve yapıştırmak için ilk açılışta Erişilebilirlik izni istiyor.</p></div>
+          </details>
+          <details>
             <summary>Açarken macOS uyarı veriyor, ne yapmalıyım?</summary>
-            <div class="faq-answer"><p>Fisli henüz Apple’ın denetiminden (notarization) geçmedi, bu yüzden macOS ilk açılışta uygulamayı doğrulayamadığını söylüyor ve açmıyor. Bir kez izin vermen yeter. Fisli’yi indirdiğin dosyadan Uygulamalar klasörüne sürükle ve oradan aç. Uyarıyı kapat, Sistem Ayarları → Gizlilik ve Güvenlik’e gir, sayfanın altındaki “Yine de Aç” düğmesine bas. macOS 14’te Fisli’ye sağ tıklayıp “Aç” demen de yeter.</p></div>
+            <div class="faq-answer"><p>Fisli henüz Apple’ın denetiminden (notarization) geçmedi, bu yüzden macOS ilk açılışta uygulamayı doğrulayamadığını söylüyor ve açmıyor. Bir kez izin vermen yeter. Uygulamayı indirdiğin dosyadan Uygulamalar klasörüne sürükle ve oradan aç. Uyarıyı kapat, Sistem Ayarları → Gizlilik ve Güvenlik’e gir, sayfanın altındaki “Yine de Aç” düğmesine bas. macOS 14’te uygulamaya sağ tıklayıp “Aç” demen de yeter.</p></div>
           </details>
           <details>
             <summary>İndirme ne kadar büyük?</summary>
@@ -510,6 +703,10 @@
           <details>
             <summary>Kısayolu değiştirebilir miyim?</summary>
             <div class="faq-answer"><p>Evet. Varsayılan kısayol fn + Control + Option. Ayarlar’dan Control + Option, sağ ⌘, sağ ⌥ ya da tek başına fn seçebilirsin. İstersen fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından kendi kombinasyonunu da kaydedebilirsin.</p></div>
+          </details>
+          <details>
+            <summary>AirPods gibi Bluetooth kulaklık bağlıyken müzik bozuluyor mu?</summary>
+            <div class="faq-answer"><p>Hayır. Varsayılan giriş Bluetooth kulaklıksa Fisli kulaklığın mikrofonunu açmıyor, Mac’in kendi mikrofonundan kaydediyor (Mac’te mikrofon yoksa kablolu bir mikrofondan). Böylece kulaklık görüşme moduna geçmiyor, müzik boğuklaşmadan çalmaya devam ediyor. Baştan böyle ayarlı, istersen Ayarlar’dan kapatabilirsin.</p></div>
           </details>
           <details>
             <summary>Windows sürümü var mı?</summary>
