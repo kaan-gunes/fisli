@@ -17,7 +17,7 @@ Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
 
 ## Durum
 
-Erken bir sürüm (0.1.0). Uygulama Apple Developer ID ile imzalanmadı ve notarize edilmedi, bu yüzden macOS ilk açılışta uyarı verir. Nasıl açılacağı aşağıda.
+Erken bir sürüm (0.1.1). Uygulama Apple Developer ID ile imzalanmadı ve notarize edilmedi, bu yüzden macOS ilk açılışta uyarı verir. Nasıl açılacağı aşağıda.
 
 ## Gereksinimler
 

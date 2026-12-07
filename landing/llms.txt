@@ -2,7 +2,7 @@
 
 > Fisli, Türkçe konuşup araya İngilizce terim katanlar için Mac’te çevrim dışı çalışan, ücretsiz ve açık kaynak (MIT) bir dikte uygulaması. Kısayolu basılı tutup konuşuyorsun, bırakınca söylediğin imlecin olduğu yere yazılıyor. Türkçe kelimeler Türkçe, İngilizce terimler İngilizce kalıyor. Konuşma tanıma Mac’in içinde Whisper large-v3 ve whisper.cpp ile yapılıyor, ses bilgisayardan çıkmıyor. Apple Silicon işlemcili bir Mac ve macOS 14 ya da sonrası gerekiyor.
 
-Sürüm 0.1.0, erken sürüm. Geliştiren: Kaan Güneş. Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
+Sürüm 0.1.1, erken sürüm. Geliştiren: Kaan Güneş. Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
 
 ### Ne işe yarıyor, kimin için
 
@@ -80,7 +80,7 @@ Ayarlar ~/Library/Application Support/Fisli/config.json dosyasında duruyor.
 
 ## English
 
-Fisli is a free, open-source (MIT) offline Turkish dictation app for Mac, built for people who speak Turkish mixed with English terms (code-switching). Hold fn + Control + Option, speak, release, and the text is pasted at the cursor in any app. Turkish words stay Turkish and English terms stay English; nothing is translated. It turns Turkish speech to text on macOS with OpenAI's Whisper large-v3 (q5_0), run locally through whisper.cpp on the Apple Silicon GPU (Metal). After a one-time 1.1 GB model download it works without internet, and audio never leaves the Mac. Requires an Apple Silicon Mac (M1 or later) with macOS 14 or later. When Bluetooth earbuds such as AirPods are the default input, Fisli records from the Mac's built-in microphone, so the earbuds don't drop to call quality and music keeps playing normally. Version 0.1.0 is not notarized yet: on first launch, allow it once in System Settings → Privacy & Security → Open Anyway (on macOS 14, right-click the app and choose Open).
+Fisli is a free, open-source (MIT) offline Turkish dictation app for Mac, built for people who speak Turkish mixed with English terms (code-switching). Hold fn + Control + Option, speak, release, and the text is pasted at the cursor in any app. Turkish words stay Turkish and English terms stay English; nothing is translated. It turns Turkish speech to text on macOS with OpenAI's Whisper large-v3 (q5_0), run locally through whisper.cpp on the Apple Silicon GPU (Metal). After a one-time 1.1 GB model download it works without internet, and audio never leaves the Mac. Requires an Apple Silicon Mac (M1 or later) with macOS 14 or later. When Bluetooth earbuds such as AirPods are the default input, Fisli records from the Mac's built-in microphone, so the earbuds don't drop to call quality and music keeps playing normally. Version 0.1.1 is not notarized yet: on first launch, allow it once in System Settings → Privacy & Security → Open Anyway (on macOS 14, right-click the app and choose Open).
 
 - [Download Fisli.dmg](https://github.com/kaan-gunes/fisli/releases/latest/download/Fisli.dmg): latest release, Apple Silicon, macOS 14 or later.
 - [Source code and README](https://github.com/kaan-gunes/fisli): the README opens with an English summary.
