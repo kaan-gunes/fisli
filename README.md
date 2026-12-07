@@ -93,7 +93,7 @@ Ayarlar `~/Library/Application Support/Fisli/config.json` dosyasında durur. Bü
 | Ana (30 kayıt) | %75,8 → %82,1 | %27,0 → %19,0 |
 | Karışan kelimeler (30 kayıt) | %71,4 → %77,8 | %19,2 → %14,4 |
 
-Model M5 işlemcili bir Mac'te bir dikteyi yaklaşık 1,0 saniyede yazıya döküyor.
+Model M5 işlemcili bir Mac'te 23 saniyelik bir cümleyi yaklaşık 1,9 saniyede yazıya döküyor.
 
 Sık kullandığın adları sözlüğe eklersen o adlar daha sık doğru yazılır. Setler küçük ve tek bir sese ait; başka ses, mikrofon ve konularda sonuç farklı çıkabilir. Yöntem ve bütün sonuçlar: [tr-en-bench/README.md](tr-en-bench/README.md).
 
