@@ -77,6 +77,7 @@ Ayarlar menüden açılır (⌘,):
 - **Sözlük:** Sık kullanılan adlar ve terimler, her satıra bir tane. Whisper'a ipucu olarak gider.
 - **Düzeltmeler:** `yanlış → doğru` biçiminde kurallar. Yalnız kelimenin tamamı değişir, arkasındaki Türkçe ek korunur.
 - **Model:** Whisper large-v3 (q5_0, 1,1 GB). Yüklü değilse buradan indirilir. Başka bir ggml modeli config.json'daki `modelPath` ile verilebilir.
+- **Mikrofon:** Bluetooth kulaklık bağlıyken kayıt Mac'in kendi mikrofonundan yapılır, böylece kulaklık görüşme moduna geçmez ve müzik bozulmaz (varsayılan açık).
 - **Uyku süresi:** Model kaç dakika kullanılmayınca bellekten atılsın (varsayılan 10).
 - **Oturum açılınca başlat.**
 

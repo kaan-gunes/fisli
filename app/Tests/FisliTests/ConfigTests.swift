@@ -20,6 +20,7 @@ final class ConfigTests: FisliTestCase {
     XCTAssertNil(config.serverPath)
     XCTAssertEqual(config.modelPath, ModelCatalog.defaultModelPath)
     XCTAssertTrue(config.vocabulary.contains("Slack"))
+    XCTAssertTrue(config.builtInMicWithBluetooth)
   }
 
   func testOldFileWithoutHotkey() throws {
@@ -40,6 +41,13 @@ final class ConfigTests: FisliTestCase {
     XCTAssertEqual(config.replacements, [])
     XCTAssertEqual(config.modelPath, "~/modeller/ggml-large-v3-q5_0.bin")
     XCTAssertNil(config.serverPath)
+    XCTAssertTrue(config.builtInMicWithBluetooth)
+  }
+
+  func testBuiltInMicWithBluetoothField() throws {
+    XCTAssertFalse(try decode(#"{ "builtInMicWithBluetooth": false }"#).builtInMicWithBluetooth)
+    XCTAssertTrue(try decode(#"{ "builtInMicWithBluetooth": true }"#).builtInMicWithBluetooth)
+    XCTAssertThrowsError(try decode(#"{ "builtInMicWithBluetooth": "evet" }"#))
   }
 
   func testEachMissingFieldFallsBackSeparately() throws {
@@ -68,12 +76,16 @@ final class ConfigTests: FisliTestCase {
     config.serverPath = "/tmp/whisper-server"
     config.selectedHotkey = .rightOption
     config.idleMinutes = 2.5
+    config.builtInMicWithBluetooth = false
     let data = try JSONEncoder().encode(config)
     XCTAssertEqual(try JSONDecoder().decode(Config.self, from: data), config)
     let keys = try JSONSerialization.jsonObject(with: data) as? [String: Any]
     XCTAssertEqual(
       Set(keys?.keys.map { $0 } ?? []),
-      ["modelPath", "serverPath", "language", "vocabulary", "replacements", "idleMinutes", "hotkey"])
+      [
+        "modelPath", "serverPath", "language", "vocabulary", "replacements", "idleMinutes", "hotkey",
+        "builtInMicWithBluetooth",
+      ])
   }
 
   func testReplacementsField() throws {

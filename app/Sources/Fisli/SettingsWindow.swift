@@ -49,6 +49,7 @@ struct SettingsView: View {
       vocabularySection
       replacementsSection
       modelSection
+      microphoneSection
       generalSection
       advancedSection
     }
@@ -188,6 +189,19 @@ struct SettingsView: View {
       Text("Model")
     } footer: {
       Text("Model ~/Library/Application Support/Fisli/models klasörüne iner. Başka bir ggml modeli kullanmak için config.json'daki modelPath'e onun yolunu yaz; bir sonraki dikte o modelle yapılır.")
+        .footnoteStyle()
+    }
+  }
+
+  private var microphoneSection: some View {
+    Section {
+      Toggle(
+        "Bluetooth kulaklıkta Mac'in mikrofonunu kullan",
+        isOn: store.binding(\.builtInMicWithBluetooth))
+    } header: {
+      Text("Mikrofon")
+    } footer: {
+      Text("Kulaklık, mikrofonu açılınca görüşme moduna geçer. Müzik boğuklaşır, ilk heceler kaybolabilir. Mac'te mikrofon yoksa kablolu bir mikrofon, o da yoksa kulaklığınki kullanılır.")
         .footnoteStyle()
     }
   }

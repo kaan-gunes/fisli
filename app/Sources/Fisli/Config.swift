@@ -19,6 +19,10 @@ struct Config: Codable, Equatable {
   /// öneki yalnız sağdaki tuşu sayar. Varsayılan "fn+ctrl+option"; eski sürümlerin yazdığı
   /// "ctrl+option", "right-command", "right-option" ve "fn" aynen okunur. Bkz. Hotkey
   var hotkey: String?
+  /// Varsayılan giriş Bluetooth kulaklıksa Mac'in kendi mikrofonundan (yoksa kablolu bir
+  /// mikrofondan) kaydet: kulaklığın mikrofonu açılınca kulaklık görüşme moduna geçer, müzik
+  /// bozulur. Bkz. AudioInput.captureDevice
+  var builtInMicWithBluetooth: Bool
 
   static let directory = FileManager.default.urls(
     for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -35,7 +39,8 @@ struct Config: Codable, Equatable {
     ],
     replacements: [],
     idleMinutes: 10,
-    hotkey: Hotkey.standard.rawValue
+    hotkey: Hotkey.standard.rawValue,
+    builtInMicWithBluetooth: true
   )
 
   /// Uyku süresi için ayarlar penceresinin izin verdiği aralık (dakika)
@@ -186,6 +191,7 @@ struct Config: Codable, Equatable {
 extension Config {
   private enum CodingKeys: String, CodingKey {
     case modelPath, serverPath, language, vocabulary, replacements, idleMinutes, hotkey
+    case builtInMicWithBluetooth
   }
 
   /// Eksik alanlar varsayılanla dolar: elle yazılmış ya da eski sürümden kalan dosyalar da açılır
@@ -202,6 +208,9 @@ extension Config {
     idleMinutes =
       try values.decodeIfPresent(Double.self, forKey: .idleMinutes) ?? fallback.idleMinutes
     hotkey = try values.decodeIfPresent(String.self, forKey: .hotkey) ?? fallback.hotkey
+    builtInMicWithBluetooth =
+      try values.decodeIfPresent(Bool.self, forKey: .builtInMicWithBluetooth)
+      ?? fallback.builtInMicWithBluetooth
   }
 }
 

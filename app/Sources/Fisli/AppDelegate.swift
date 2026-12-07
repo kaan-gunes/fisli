@@ -9,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private let store = ConfigStore.shared
   private let downloader = ModelDownloader.shared
   private lazy var engine = WhisperEngine(store: store)
-  private let recorder = Recorder()
+  private lazy var recorder = Recorder(avoidsBluetoothMic: store.config.builtInMicWithBluetooth)
   private let overlay = Overlay()
   private let paster = Paster()
   private lazy var hotkeyMonitor = HotkeyMonitor(hotkey: store.config.selectedHotkey)
@@ -89,6 +89,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     if old.idleMinutes != new.idleMinutes {
       engine.idleTimeChanged()
+    }
+    if old.builtInMicWithBluetooth != new.builtInMicWithBluetooth {
+      // Boştaki ses motoru bırakılır, yeni seçilen mikrofonda yeniden hazırlanır
+      Log.write(
+        "Bluetooth kulaklıkta Mac'in mikrofonu: \(new.builtInMicWithBluetooth ? "açık" : "kapalı")")
+      recorder.avoidsBluetoothMic = new.builtInMicWithBluetooth
     }
     refreshStatus()
   }

@@ -1,15 +1,31 @@
 import AVFoundation
+import AudioToolbox
 import CoreAudio
+import IOKit
 
 /// Mikrofonu yalnız kayıt sırasında açar; sesi 16 kHz mono Float olarak biriktirir.
-/// Boştayken ses motoru hazır bekler: birimler kurulu ama mikrofon kapalı, turuncu işaret yanmaz.
-/// Böylece kısayola basınca kayıt daha çabuk başlar ve ilk hece kaybolmaz.
+/// Kayıt tek başına bir AUHAL giriş biriminden yapılır: yalnız giriş açık, çıkış kapalı, seçilen
+/// aygıta bağlı (bkz. AudioInput.captureDevice). Varsayılan giriş Bluetooth kulaklıksa Mac'in kendi
+/// mikrofonu seçilir, kulaklık görüşme moduna geçip müziği bozmasın.
+/// Boştayken birim hazır bekler: kurulu ve başlatılmaya hazır ama mikrofon kapalı, turuncu işaret
+/// yanmaz. Böylece kısayola basınca kayıt daha çabuk başlar ve ilk hece kaybolmaz.
 final class Recorder {
-  enum RecorderError: Error { case noInput }
+  enum RecorderError: Error, CustomStringConvertible {
+    case noInput
+    /// AUHAL kurulumunun ya da başlatılmasının bir adımı hata verdi
+    case audioUnit(String, OSStatus)
+
+    var description: String {
+      switch self {
+      case .noInput: return "giriş aygıtı yok"
+      case .audioUnit(let step, let status): return "\(step): hata \(status)"
+      }
+    }
+  }
 
   /// Bir kaydın açılış ölçümü. Süreler kısayola basıldığı andan itibaren, milisaniye.
   struct Latency {
-    /// start() ne kadar sürdü (motorun ve mikrofonun açılması)
+    /// start() ne kadar sürdü (birimin kurulması ve mikrofonun açılması)
     var startCall: Double
     /// İlk tamponun ilk örneği ne zaman yakalandı; bundan önce söylenen kaybolur
     var firstSample: Double?
@@ -17,7 +33,7 @@ final class Recorder {
     var firstBuffer: Double?
     /// Baştaki tamamen sıfır örneklerin süresi; mikrofon geç uyanıyorsa büyür
     var leadingSilence: Double
-    /// Motor, kısayola basılmadan önce hazır mıydı
+    /// Birim, kısayola basılmadan önce hazır mıydı
     var wasPrepared: Bool
 
     /// Günlüğe yazılan satır; ses ya da metin içermez
@@ -36,111 +52,156 @@ final class Recorder {
 
   /// 0…1 arası ses seviyesi, ana iş parçacığında
   var onLevel: ((Float) -> Void)?
-  /// Boştayken motoru hazır tut. Hazır motor mikrofonu açık tutuyorsa kendiliğinden kapanır.
+  /// Boştayken birimi hazır tut. Hazır birim mikrofonu açık tutuyorsa kendiliğinden kapanır.
   var keepsPrepared = true
+  /// Varsayılan giriş Bluetooth ise başka bir mikrofondan kaydet (Ayarlar). Değişince boştaki
+  /// birim bırakılır ve yeni aygıtta yeniden hazırlanır.
+  var avoidsBluetoothMic: Bool {
+    didSet {
+      guard avoidsBluetoothMic != oldValue, !isRecording else { return }
+      teardown()
+      schedulePrepare(after: 0.3)
+    }
+  }
   /// Son kaydın açılış ölçümü
   private(set) var lastLatency: Latency?
 
-  private let engine = AVAudioEngine()
   private let target = AVAudioFormat(
     commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
+  /// Dönüştürme, biriktirme ve seviye burada; ses iş parçacığı yalnız kopyalayıp buraya atar
+  private let processing = DispatchQueue(label: "Fisli.Recorder", qos: .userInteractive)
+  /// Yalnız processing kuyruğunda kullanılır
   private var converter: AVAudioConverter?
-  private var samples: [Float] = []
   private let lock = NSLock()
   private var isRecording = false
-  private var isPrepared = false
   private var lastPrepare = Date.distantPast
   private var startCall: Double = 0
   private var wasPrepared = false
-  /// Takılı dinleyicinin biçimi; nil: takılı değil
-  private var tapFormat: AVAudioFormat?
-  private var configurationObserver: NSObjectProtocol?
+  /// Kurulu (AudioUnitInitialize) giriş birimi; nil: kurulu değil
+  private var unit: InputUnit?
+  /// Kayıt sürerken aygıt ya da örnekleme hızı değişti: kayıt bitince birim bırakılır
+  private var unitIsStale = false
+  private var deviceListener: AudioObjectPropertyListenerBlock?
+  /// Varsayılanın yerine seçilip günlüğe yazılan aygıt; aynı satır her kayıtta tekrarlanmasın
+  private var loggedSubstitute: AudioObjectID?
 
-  // Ses iş parçacığında yazılır, lock ile korunur
+  // processing kuyruğunda yazılır, lock ile korunur
+  private var samples: [Float] = []
+  private var capturing = false
   private var pressedAt: UInt64 = 0
   private var firstBufferAt: UInt64?
   private var firstSampleAt: UInt64?
   private var leadingZeros = 0
   private var heardSound = false
+  private var renderErrors = 0
+  private var lastRenderError: OSStatus = noErr
 
-  init() {
-    // Giriş aygıtı değişince (kulaklık takıldı gibi) motor kendini durdurup sıfırlar
-    configurationObserver = NotificationCenter.default.addObserver(
-      forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
-    ) { [weak self] _ in
-      self?.configurationChanged()
+  /// - avoidsBluetoothMic: varsayılan giriş Bluetooth ise başka bir mikrofondan kaydet
+  init(avoidsBluetoothMic: Bool = true) {
+    self.avoidsBluetoothMic = avoidsBluetoothMic
+    // Varsayılan giriş, aygıt listesi ya da bağlı aygıtın hızı değişince (kulaklık bağlandı gibi)
+    // birim yeni aygıta kurulur
+    let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+      self?.inputDevicesChanged()
     }
+    AudioInput.addChangeListener(listener)
+    deviceListener = listener
   }
 
   deinit {
-    if let configurationObserver {
-      NotificationCenter.default.removeObserver(configurationObserver)
+    teardown()
+    if let deviceListener {
+      AudioInput.removeChangeListener(deviceListener)
     }
   }
 
-  /// Motoru mikrofonu açmadan hazırlar; ana iş parçacığında çağrılmalı. Kayıttaki adımların
-  /// aynısı (dinleyiciyi tak, hazırla), yalnız başlatmadan durur.
-  /// Yalnız mikrofon izni varken (izin sorusu çıkmasın) ve giriş Bluetooth değilken çalışır:
-  /// AirPods gibi kulaklıklar hazırlıkta görüşme moduna geçip müziği bozmasın.
+  /// Birimi mikrofonu açmadan hazırlar; ana iş parçacığında çağrılmalı. Kayıttaki adımların
+  /// aynısı (aygıtı seç, birimi kur, AudioUnitInitialize), yalnız başlatmadan durur.
+  /// Yalnız mikrofon izni varken (izin sorusu çıkmasın) ve kaydın yapılacağı aygıt Bluetooth
+  /// değilken çalışır: AirPods gibi kulaklıklar hazırlıkta görüşme moduna geçip müziği bozmasın.
   func prepare() {
-    guard keepsPrepared, !isRecording, !isPrepared, Permissions.microphone,
-      !AudioInput.defaultIsBluetooth
-    else { return }
-    let input = engine.inputNode
-    let format = input.outputFormat(forBus: 0)
-    guard format.sampleRate > 0, format.channelCount > 0 else { return }
-    _ = converter(for: format)
-    installTap(on: input, format: format)
-    engine.prepare()
-    isPrepared = true
+    guard keepsPrepared, !isRecording, Permissions.microphone else { return }
+    let device = captureDevice()
+    if let unit, let device, unit.matches(device) { return }
+    // Başka aygıtta ya da hızda kurulu birim (kulaklık bağlandı, ayar değişti gibi) bırakılır
+    teardown()
+    guard let device, !device.isBluetooth else { return }
+    do {
+      try build(on: device)
+    } catch {
+      Log.write("Kayıt birimi hazırlanamadı (\(device.name)): \(error)")
+      return
+    }
     lastPrepare = Date()
     // Hazır beklerken mikrofon açık sayılmamalı; sayılıyorsa bu oturumda hazırlamayı bırak
-    if engine.isRunning || AudioInput.isThisProcessRecording {
-      Log.write("Uyarı: hazır bekleyen ses motoru mikrofonu açık tuttu; önceden hazırlama kapatıldı")
+    if AudioInput.isThisProcessRecording {
+      Log.write("Uyarı: hazır bekleyen kayıt birimi mikrofonu açık tuttu; önceden hazırlama kapatıldı")
       keepsPrepared = false
-      reset()
+      teardown()
     }
   }
+
+  /// Bir sonraki kaydın yapılacağı aygıt; mikrofonu açmaz, birim kurmaz
+  func selectInputDevice() -> AudioInput.Device? { captureDevice() }
+
+  /// Birimin gerçekten bağlı olduğu aygıt (geliştirme komutu denetlesin diye); nil: birim kurulu değil
+  var boundDeviceID: AudioObjectID? { unit?.currentDevice }
 
   /// - pressedAt: kısayolun basıldığı an (mach_absolute_time); ölçüm buradan başlar
   func start(pressedAt: UInt64 = mach_absolute_time()) throws {
-    lock.lock()
-    samples.removeAll(keepingCapacity: true)
-    self.pressedAt = pressedAt
-    firstBufferAt = nil
-    firstSampleAt = nil
-    leadingZeros = 0
-    heardSound = false
-    lock.unlock()
-    wasPrepared = isPrepared
+    guard let device = captureDevice() else { throw RecorderError.noInput }
+    // Hazırlıktan beri aygıt ya da hızı değiştiyse (kulaklık bağlandı gibi) birim yeniden kurulur
+    if let unit, !unit.matches(device) { teardown() }
+    wasPrepared = unit != nil
     do {
-      try open()
+      try open(on: device, pressedAt: pressedAt)
     } catch let error where wasPrepared {
-      // Hazır motor bayatlamış olabilir (ör. uykudan sonra): eski yol gibi baştan bir kez daha
-      Log.write("Hazır ses motoru açılamadı, baştan deneniyor: \(error)")
-      reset()
-      try open()
+      // Hazır birim bayatlamış olabilir (ör. uykudan sonra): baştan kurup bir kez daha dene
+      Log.write("Hazır kayıt birimi açılamadı, baştan deneniyor: \(error)")
+      teardown()
+      try open(on: device, pressedAt: pressedAt)
     }
     isRecording = true
     startCall = Self.milliseconds(from: pressedAt, to: mach_absolute_time())
   }
 
   func stop() -> [Float] {
-    reset()
     let wasRecording = isRecording
+    unit?.stop()
+    // Ses iş parçacığından kuyruğa düşmüş tamponlar da kayda girsin: kuyruk boşalana kadar bekle,
+    // sonra yakalamayı kapat; geç gelen tampon olursa atılır
+    processing.sync {
+      lock.lock()
+      capturing = false
+      lock.unlock()
+    }
     isRecording = false
     lock.lock()
-    let result = samples
+    // Kayıt başlamadan çağrıldıysa önceki kaydın sesi geri verilmez
+    let result = wasRecording ? samples : []
+    let gotAudio = firstBufferAt != nil
     let latency = Latency(
       startCall: startCall,
       firstSample: firstSampleAt.map { Self.milliseconds(from: pressedAt, to: $0) },
       firstBuffer: firstBufferAt.map { Self.milliseconds(from: pressedAt, to: $0) },
       leadingSilence: Double(leadingZeros) / target.sampleRate * 1000,
       wasPrepared: wasPrepared)
+    let errors = renderErrors
+    let lastError = lastRenderError
     lock.unlock()
+    // Birim bir sonraki dikte için kurulu kalır. Bluetooth'ta (hazır beklenmez), hazırlık
+    // kapalıyken, kayıt sırasında aygıt değiştiyse ya da birim bozuk göründüyse (hiç tampon
+    // gelmedi ya da okuma hatası oldu, ör. uykudan sonra) bırakılır; sonraki kayıt yenisini kurar.
+    let broken = wasRecording && (!gotAudio || errors > 0)
+    if let unit, !keepsPrepared || unitIsStale || unit.device.isBluetooth || broken {
+      teardown()
+    }
     if wasRecording {
       lastLatency = latency
       Log.write(latency.summary)
+      if errors > 0 {
+        Log.write("Uyarı: \(errors) ses tamponu okunamadı (son hata \(lastError))")
+      }
     }
     // Bir sonraki dikte için yeniden hazırla; önce yazıya dökme isteği yola çıksın
     schedulePrepare(after: 0.3)
@@ -154,56 +215,104 @@ final class Recorder {
     return firstBufferAt != nil
   }
 
-  // MARK: Motor
+  // MARK: Aygıt
 
-  /// Dinleyiciyi takar (biçim değiştiyse yeniler), hazırlar ve mikrofonu açar
-  private func open() throws {
-    let input = engine.inputNode
-    let format = input.outputFormat(forBus: 0)
-    guard format.sampleRate > 0, format.channelCount > 0 else { throw RecorderError.noInput }
-    _ = converter(for: format)
-    installTap(on: input, format: format)
-    engine.prepare()
+  /// Ayara göre kaydın yapılacağı aygıt. Varsayılan girişin yerine başka bir aygıt seçildiyse
+  /// seçim değiştiğinde günlüğe bir satır yazar.
+  private func captureDevice() -> AudioInput.Device? {
+    let device = AudioInput.captureDevice(avoidingBluetooth: avoidsBluetoothMic)
+    let substitute = device.flatMap { $0.isDefault ? nil : $0.id }
+    if substitute != loggedSubstitute {
+      loggedSubstitute = substitute
+      if let device, substitute != nil {
+        Log.write("Mikrofon: \(device.name) (Bluetooth kulaklık yerine)")
+      }
+    }
+    return device
+  }
+
+  /// Varsayılan giriş, aygıt listesi ya da bağlı aygıtın hızı değişti. Birim seçilecek aygıtta
+  /// ve aynı hızdaysa bir şey yapılmaz. Kayıt sürerken dokunulmaz, kayıt bitince birim bırakılır.
+  /// Boştaysa birim bırakılıp yeniden hazırlanır; hazırlamanın kendisi değişiklik bildirdiyse
+  /// döngüye girme, bir sonraki diktede hazırlanır.
+  private func inputDevicesChanged() {
+    let device = captureDevice()
+    if let unit, let device, unit.matches(device) { return }
+    guard !isRecording else {
+      if unit != nil { unitIsStale = true }
+      return
+    }
+    teardown()
+    guard Date().timeIntervalSince(lastPrepare) > 2 else { return }
+    schedulePrepare(after: 1)
+  }
+
+  // MARK: Birim
+
+  /// Birimi seçilen aygıta kurar (AudioUnitInitialize dahil); mikrofon kapalı kalır.
+  /// Örnekleme hızı aygıtınki: AUHAL girişte hız dönüştürmez, 16 kHz'e AVAudioConverter iner.
+  private func build(on device: AudioInput.Device) throws {
+    guard let rate = AudioInput.nominalSampleRate(of: device.id) else {
+      throw RecorderError.noInput
+    }
+    let processing = self.processing
+    let unit = try InputUnit(
+      device: device, nominalRate: rate,
+      deliver: { [weak self] frames, hostTime, arrived in
+        processing.async { self?.append(frames, hostTime: hostTime, arrived: arrived) }
+      },
+      failed: { [weak self] status in
+        processing.async { self?.renderFailed(status) }
+      })
+    self.unit = unit
+    unitIsStale = false
+    if let deviceListener {
+      AudioInput.addRateListener(deviceListener, on: device.id)
+    }
+    // Dönüştürücü ilk kayıttan önce kurulsun
+    let format = unit.format
+    processing.async { [weak self] in self?.useConverter(for: format) }
+  }
+
+  /// Birimi gerekirse kurar, ölçümü sıfırlar ve mikrofonu açar (AudioOutputUnitStart)
+  private func open(on device: AudioInput.Device, pressedAt: UInt64) throws {
+    if unit == nil { try build(on: device) }
+    guard let unit else { throw RecorderError.noInput }
+    // Kuyruk sırayla çalışır: dönüştürücü ilk tampondan önce temizlenir
+    let format = unit.format
+    processing.async { [weak self] in self?.useConverter(for: format) }
+    lock.lock()
+    samples.removeAll(keepingCapacity: true)
+    self.pressedAt = pressedAt
+    firstBufferAt = nil
+    firstSampleAt = nil
+    leadingZeros = 0
+    heardSound = false
+    renderErrors = 0
+    lastRenderError = noErr
+    capturing = true
+    lock.unlock()
     do {
-      try engine.start()
+      try unit.start()
     } catch {
-      reset()
+      lock.lock()
+      capturing = false
+      lock.unlock()
+      teardown()
       throw error
     }
   }
 
-  /// Dinleyiciyi çıkarır ve motoru durdurur: mikrofon kapanır, hazırlık bırakılır
-  private func reset() {
-    removeTap()
-    engine.stop()
-    isPrepared = false
-  }
-
-  private func installTap(on input: AVAudioInputNode, format: AVAudioFormat) {
-    if let tapFormat {
-      if tapFormat == format { return }
-      input.removeTap(onBus: 0)
+  /// Birimi durdurup bırakır (AudioUnitUninitialize, AudioComponentInstanceDispose):
+  /// mikrofon kapanır, hazırlık gider
+  private func teardown() {
+    guard let unit else { return }
+    if let deviceListener {
+      AudioInput.removeRateListener(deviceListener, on: unit.device.id)
     }
-    input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, when in
-      self?.append(buffer, at: when)
-    }
-    tapFormat = format
-  }
-
-  private func removeTap() {
-    guard tapFormat != nil else { return }
-    engine.inputNode.removeTap(onBus: 0)
-    tapFormat = nil
-  }
-
-  /// Giriş biçimi aynıysa dönüştürücü yeniden kurulmaz; önceki kaydın kalıntısı temizlenir
-  private func converter(for format: AVAudioFormat) -> AVAudioConverter? {
-    if let converter, converter.inputFormat == format {
-      converter.reset()
-      return converter
-    }
-    converter = AVAudioConverter(from: format, to: target)
-    return converter
+    unit.stop()
+    self.unit = nil
+    unitIsStale = false
   }
 
   private func schedulePrepare(after delay: TimeInterval) {
@@ -217,30 +326,45 @@ final class Recorder {
   /// Kayıt bittikten sonra mikrofon gerçekten kapandı mı (turuncu işaret sönmeli)
   private func verifyMicrophoneClosed() {
     guard AudioInput.isThisProcessRecording else { return }
-    Log.write("Uyarı: kayıt bittiği hâlde mikrofon açık görünüyor; ses motoru durduruldu")
-    reset()
+    Log.write("Uyarı: kayıt bittiği hâlde mikrofon açık görünüyor; kayıt birimi bırakıldı")
+    teardown()
   }
 
-  private func configurationChanged() {
-    // Kayıt sırasındaki davranış değişmedi. Boştaysa eski aygıtın dinleyicisini çıkar ve
-    // yeni aygıt için yeniden hazırla; hazırlamanın kendisi değişiklik bildirdiyse döngüye
-    // girme, bir sonraki diktede hazırlanır.
-    guard !isRecording else {
-      isPrepared = false
+  // MARK: Ses (processing kuyruğu)
+
+  /// Birimin biçimi aynıysa dönüştürücü yeniden kurulmaz; önceki kaydın kalıntısı temizlenir
+  private func useConverter(for format: AVAudioFormat) {
+    if let converter, converter.inputFormat == format {
+      converter.reset()
       return
     }
-    reset()
-    guard Date().timeIntervalSince(lastPrepare) > 2 else { return }
-    schedulePrepare(after: 1)
+    converter = AVAudioConverter(from: format, to: target)
   }
 
-  // MARK: Ses
+  private func renderFailed(_ status: OSStatus) {
+    lock.lock()
+    if capturing {
+      renderErrors += 1
+      lastRenderError = status
+    }
+    lock.unlock()
+  }
 
-  private func append(_ buffer: AVAudioPCMBuffer, at when: AVAudioTime) {
-    let arrived = mach_absolute_time()
-    guard let converter else { return }
-    let ratio = target.sampleRate / buffer.format.sampleRate
-    let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 64
+  private func append(_ frames: [Float], hostTime: UInt64?, arrived: UInt64) {
+    lock.lock()
+    let isCapturing = capturing
+    lock.unlock()
+    guard isCapturing, !frames.isEmpty, let converter,
+      let input = AVAudioPCMBuffer(
+        pcmFormat: converter.inputFormat, frameCapacity: AVAudioFrameCount(frames.count)),
+      let inputChannel = input.floatChannelData?[0]
+    else { return }
+    input.frameLength = AVAudioFrameCount(frames.count)
+    frames.withUnsafeBufferPointer { source in
+      inputChannel.update(from: source.baseAddress!, count: frames.count)
+    }
+    let ratio = target.sampleRate / converter.inputFormat.sampleRate
+    let capacity = AVAudioFrameCount(Double(frames.count) * ratio) + 64
     guard let output = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
     var consumed = false
     var error: NSError?
@@ -251,7 +375,7 @@ final class Recorder {
       }
       consumed = true
       status.pointee = .haveData
-      return buffer
+      return input
     }
     guard error == nil, let channel = output.floatChannelData?[0] else { return }
     let count = Int(output.frameLength)
@@ -260,9 +384,13 @@ final class Recorder {
     for value in chunk { sum += value * value }
     let level = count > 0 ? min(1, (sum / Float(count)).squareRoot() * 8) : 0
     lock.lock()
+    guard capturing else {
+      lock.unlock()
+      return
+    }
     if firstBufferAt == nil {
       firstBufferAt = arrived
-      firstSampleAt = when.isHostTimeValid ? when.hostTime : arrived
+      firstSampleAt = hostTime ?? arrived
     }
     if !heardSound {
       if let index = chunk.firstIndex(where: { $0 != 0 }) {
@@ -282,15 +410,348 @@ final class Recorder {
   }
 }
 
+/// Tek başına AUHAL giriş birimi (kAudioUnitSubType_HALOutput): yalnız giriş açık, çıkış kapalı,
+/// seçilen aygıta bağlı. Kurulunca başlatılmaya hazırdır (AudioUnitInitialize); mikrofon ancak
+/// start() ile açılır. Çıkış birimi yok: macOS kulaklığın hoparlörüyle birleşik aygıt kurmaz.
+/// Ana iş parçacığında kurulur, başlatılır ve durdurulur; render ses iş parçacığında çalışır.
+private final class InputUnit {
+  let device: AudioInput.Device
+  /// Birimin uygulamaya verdiği biçim: aygıtın hızında, mono, Float32, ayrık kanallı
+  let format: AVAudioFormat
+  /// Kurulurken aygıtın bildirdiği hız; değişirse birim yeniden kurulur
+  let nominalRate: Double
+  private let unit: AudioUnit
+  /// Önceden ayrılmış render tamponu; ses iş parçacığında bellek ayrılmasın
+  private let buffer: UnsafeMutablePointer<Float>
+  private let capacity: UInt32
+  private let deliver: (_ frames: [Float], _ hostTime: UInt64?, _ arrived: UInt64) -> Void
+  private let failed: (OSStatus) -> Void
+  private var isInitialized = false
+  private(set) var isRunning = false
+
+  /// Sıra: giriş açık, çıkış kapalı, aygıt, biçim, geri çağrı, AudioUnitInitialize. Aygıt
+  /// atanmadan önce birim yalnız varsayılan çıkışı tanır; hiçbir adımda Bluetooth girişe
+  /// bağlanmaz (o aygıt seçilmediyse).
+  init(
+    device: AudioInput.Device, nominalRate: Double,
+    deliver: @escaping (_ frames: [Float], _ hostTime: UInt64?, _ arrived: UInt64) -> Void,
+    failed: @escaping (OSStatus) -> Void
+  ) throws {
+    var description = AudioComponentDescription(
+      componentType: kAudioUnitType_Output, componentSubType: kAudioUnitSubType_HALOutput,
+      componentManufacturer: kAudioUnitManufacturer_Apple, componentFlags: 0,
+      componentFlagsMask: 0)
+    guard let component = AudioComponentFindNext(nil, &description) else {
+      throw Recorder.RecorderError.audioUnit("AUHAL bulunamadı", -1)
+    }
+    var instance: AudioUnit?
+    let created = AudioComponentInstanceNew(component, &instance)
+    guard created == noErr, let instance else {
+      throw Recorder.RecorderError.audioUnit("AudioComponentInstanceNew", created)
+    }
+    var rate = nominalRate
+    var maxFrames: UInt32 = 4096
+    do {
+      // 1. Giriş (öğe 1) açık
+      try Self.set(instance, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Input, 1,
+        UInt32(1), "EnableIO giriş")
+      // 2. Çıkış (öğe 0) kapalı
+      try Self.set(instance, kAudioOutputUnitProperty_EnableIO, kAudioUnitScope_Output, 0,
+        UInt32(0), "EnableIO çıkış")
+      // 3. Seçilen aygıt
+      try Self.set(instance, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0,
+        device.id, "CurrentDevice")
+      // Aygıt tarafındaki biçim (giriş kapsamı, öğe 1) bildirilen hızdan farklıysa onu kullan:
+      // AUHAL girişte hız dönüştürmez
+      if let deviceRate = Self.streamFormat(of: instance, scope: kAudioUnitScope_Input)?
+        .mSampleRate, deviceRate > 0, deviceRate != nominalRate
+      {
+        Log.write(
+          "Uyarı: \(device.name) \(Int(nominalRate)) Hz bildiriyor, akışı \(Int(deviceRate)) Hz; "
+            + "akışın hızı kullanılıyor")
+        rate = deviceRate
+      }
+      // 4. Uygulamaya gelen biçim (çıkış kapsamı, öğe 1)
+      guard
+        let format = AVAudioFormat(
+          commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false)
+      else { throw Recorder.RecorderError.noInput }
+      try Self.set(instance, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Output, 1,
+        format.streamDescription.pointee, "StreamFormat")
+      var size = UInt32(MemoryLayout<UInt32>.size)
+      var slice: UInt32 = 0
+      if AudioUnitGetProperty(
+        instance, kAudioUnitProperty_MaximumFramesPerSlice, kAudioUnitScope_Global, 0, &slice,
+        &size) == noErr
+      {
+        maxFrames = max(maxFrames, slice)
+      }
+      self.format = format
+    } catch {
+      AudioComponentInstanceDispose(instance)
+      throw error
+    }
+    self.device = device
+    self.nominalRate = nominalRate
+    self.unit = instance
+    self.capacity = maxFrames
+    self.buffer = .allocate(capacity: Int(maxFrames))
+    self.deliver = deliver
+    self.failed = failed
+    // 5. Giriş geri çağrısı: ses AudioUnitRender ile önceden ayrılmış tampona okunur
+    try Self.set(
+      instance, kAudioOutputUnitProperty_SetInputCallback, kAudioUnitScope_Global, 0,
+      AURenderCallbackStruct(
+        inputProc: inputUnitCallback, inputProcRefCon: Unmanaged.passUnretained(self).toOpaque()),
+      "SetInputCallback")
+    let status = AudioUnitInitialize(instance)
+    guard status == noErr else {
+      throw Recorder.RecorderError.audioUnit("AudioUnitInitialize", status)
+    }
+    isInitialized = true
+  }
+
+  deinit {
+    stop()
+    if isInitialized { AudioUnitUninitialize(unit) }
+    AudioComponentInstanceDispose(unit)
+    buffer.deallocate()
+  }
+
+  /// Aynı aygıtta ve aygıt hızı değişmemişse birim yeniden kurulmadan kullanılır
+  func matches(_ device: AudioInput.Device) -> Bool {
+    device.id == self.device.id && AudioInput.nominalSampleRate(of: device.id) == nominalRate
+  }
+
+  /// Birimin bağlı olduğu aygıt, birimin kendisinden okunur
+  var currentDevice: AudioObjectID? {
+    var id = AudioObjectID(kAudioObjectUnknown)
+    var size = UInt32(MemoryLayout<AudioObjectID>.size)
+    let status = AudioUnitGetProperty(
+      unit, kAudioOutputUnitProperty_CurrentDevice, kAudioUnitScope_Global, 0, &id, &size)
+    return status == noErr && id != kAudioObjectUnknown ? id : nil
+  }
+
+  /// Mikrofonu açar
+  func start() throws {
+    guard !isRunning else { return }
+    let status = AudioOutputUnitStart(unit)
+    guard status == noErr else {
+      throw Recorder.RecorderError.audioUnit("AudioOutputUnitStart", status)
+    }
+    isRunning = true
+  }
+
+  /// Mikrofonu kapatır; dönünce geri çağrı bir daha çalışmaz. Birim kurulu kalır.
+  func stop() {
+    guard isRunning else { return }
+    AudioOutputUnitStop(unit)
+    isRunning = false
+  }
+
+  /// Ses iş parçacığı: tamponu oku, kopyala, işleme kuyruğuna bırak
+  fileprivate func render(
+    _ flags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
+    _ timeStamp: UnsafePointer<AudioTimeStamp>, _ frames: UInt32
+  ) -> OSStatus {
+    let arrived = mach_absolute_time()
+    guard frames <= capacity else {
+      failed(kAudioUnitErr_TooManyFramesToProcess)
+      return kAudioUnitErr_TooManyFramesToProcess
+    }
+    var list = AudioBufferList(
+      mNumberBuffers: 1,
+      mBuffers: AudioBuffer(
+        mNumberChannels: 1, mDataByteSize: frames * UInt32(MemoryLayout<Float>.size),
+        mData: UnsafeMutableRawPointer(buffer)))
+    let status = AudioUnitRender(unit, flags, timeStamp, 1, frames, &list)
+    guard status == noErr else {
+      failed(status)
+      return status
+    }
+    guard let data = list.mBuffers.mData else { return noErr }
+    let count = Int(list.mBuffers.mDataByteSize) / MemoryLayout<Float>.size
+    let chunk = Array(
+      UnsafeBufferPointer(start: data.assumingMemoryBound(to: Float.self), count: count))
+    let stamp = timeStamp.pointee
+    deliver(chunk, stamp.mFlags.contains(.hostTimeValid) ? stamp.mHostTime : nil, arrived)
+    return noErr
+  }
+
+  private static func set<Value>(
+    _ unit: AudioUnit, _ property: AudioUnitPropertyID, _ scope: AudioUnitScope,
+    _ element: AudioUnitElement, _ value: Value, _ step: String
+  ) throws {
+    let status = withUnsafeBytes(of: value) { bytes in
+      AudioUnitSetProperty(unit, property, scope, element, bytes.baseAddress, UInt32(bytes.count))
+    }
+    guard status == noErr else { throw Recorder.RecorderError.audioUnit(step, status) }
+  }
+
+  private static func streamFormat(of unit: AudioUnit, scope: AudioUnitScope)
+    -> AudioStreamBasicDescription?
+  {
+    var format = AudioStreamBasicDescription()
+    var size = UInt32(MemoryLayout<AudioStreamBasicDescription>.size)
+    let status = AudioUnitGetProperty(
+      unit, kAudioUnitProperty_StreamFormat, scope, 1, &format, &size)
+    return status == noErr ? format : nil
+  }
+}
+
+/// AUHAL'ın giriş geri çağrısı; ses iş parçacığında çalışır
+private func inputUnitCallback(
+  _ refCon: UnsafeMutableRawPointer, _ flags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
+  _ timeStamp: UnsafePointer<AudioTimeStamp>, _ bus: UInt32, _ frames: UInt32,
+  _ data: UnsafeMutablePointer<AudioBufferList>?
+) -> OSStatus {
+  Unmanaged<InputUnit>.fromOpaque(refCon).takeUnretainedValue().render(flags, timeStamp, frames)
+}
+
 /// CoreAudio'dan salt okunur bilgiler; mikrofonu açmaz, izin sormaz
 enum AudioInput {
-  /// Varsayılan giriş aygıtı Bluetooth mu (AirPods gibi)
-  static var defaultIsBluetooth: Bool {
-    guard let device = defaultDevice,
-      let transport = value(of: kAudioDevicePropertyTransportType, on: device)
+  /// Bir ses aygıtının kayıt seçimi için gereken özeti
+  struct Device: Equatable {
+    var id: AudioObjectID
+    var uid: String
+    var name: String
+    /// kAudioDeviceTransportType…: yerleşik, USB, Bluetooth, sanal…
+    var transport: UInt32
+    /// Giriş kanalı var mı (mikrofon mu)
+    var hasInput: Bool
+    /// Sistemin varsayılan giriş aygıtı mı
+    var isDefault: Bool
+
+    var isBluetooth: Bool {
+      transport == kAudioDeviceTransportTypeBluetooth
+        || transport == kAudioDeviceTransportTypeBluetoothLE
+    }
+  }
+
+  /// Mac'in kendi mikrofonu yoksa Bluetooth yerine seçilebilecek kablolu bağlantılar
+  static let wiredTransports: Set<UInt32> = [
+    kAudioDeviceTransportTypeUSB, kAudioDeviceTransportTypeThunderbolt,
+    kAudioDeviceTransportTypeFireWire, kAudioDeviceTransportTypePCI,
+  ]
+
+  /// Kaydın yapılacağı aygıt. Varsayılan giriş Bluetooth değilse ya da `avoidingBluetooth`
+  /// kapalıysa varsayılan giriş. Bluetooth ise önce Mac'in kendi mikrofonu, yoksa kablolu bir
+  /// mikrofon (USB, Thunderbolt, FireWire, PCI): kulaklığın mikrofonu açılınca kulaklık görüşme
+  /// moduna geçer, müzik bozulur, ilk heceler kaybolur. Sanal (NoMachine gibi), birleşik
+  /// (aggregate), AirPlay ve iPhone aygıtları seçilmez, sessizlik kaydedebilirler. Uygun aygıt
+  /// yoksa yine varsayılan giriş; varsayılan giriş yoksa nil.
+  /// - lidClosed: MacBook'un kapağı kapalı (harici ekranla). Apple silicon ve T2'li MacBook'larda
+  ///   dahili mikrofon o zaman donanımdan kesilir, sessizlik kaydeder; yerleşik aygıt atlanır.
+  static func captureDevice(from devices: [Device], avoidingBluetooth: Bool, lidClosed: Bool)
+    -> Device?
+  {
+    guard let fallback = devices.first(where: \.isDefault) else { return nil }
+    guard avoidingBluetooth, fallback.isBluetooth else { return fallback }
+    let others = devices.filter { $0.hasInput && !$0.isDefault }
+    let builtIn =
+      lidClosed ? nil : others.first { $0.transport == kAudioDeviceTransportTypeBuiltIn }
+    return builtIn
+      ?? others.first { wiredTransports.contains($0.transport) }
+      ?? fallback
+  }
+
+  /// Şu anki aygıtlara ve kapağın durumuna göre kaydın yapılacağı aygıt. Her seçimde yeniden
+  /// okunur: kapak kapanınca hazır birim bir sonraki kayıtta başka aygıta kurulur.
+  static func captureDevice(avoidingBluetooth: Bool) -> Device? {
+    captureDevice(
+      from: devices, avoidingBluetooth: avoidingBluetooth,
+      lidClosed: avoidingBluetooth && isLidClosed)
+  }
+
+  /// MacBook'un kapağı kapalı mı (IOPMrootDomain'deki AppleClamshellState). Özellik yoksa
+  /// (masaüstü Mac ya da bilinmiyor) açık sayılır. Salt okunur.
+  static var isLidClosed: Bool {
+    let service = IOServiceGetMatchingService(
+      kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+    guard service != IO_OBJECT_NULL else { return false }
+    defer { IOObjectRelease(service) }
+    guard
+      let value = IORegistryEntryCreateCFProperty(
+        service, "AppleClamshellState" as CFString, kCFAllocatorDefault, 0)?
+        .takeRetainedValue()
     else { return false }
-    return transport == kAudioDeviceTransportTypeBluetooth
-      || transport == kAudioDeviceTransportTypeBluetoothLE
+    return (value as? Bool) ?? false
+  }
+
+  /// Sistemdeki ses aygıtları; kapanmış ve gizli olanlar atlanır
+  static var devices: [Device] {
+    let defaultID = defaultDevice
+    return deviceIDs.compactMap { id in
+      guard (value(of: kAudioDevicePropertyDeviceIsAlive, on: id) ?? 1) != 0,
+        (value(of: kAudioDevicePropertyIsHidden, on: id) ?? 0) == 0
+      else { return nil }
+      return Device(
+        id: id,
+        uid: string(of: kAudioDevicePropertyDeviceUID, on: id) ?? "",
+        name: string(of: kAudioObjectPropertyName, on: id) ?? "Adsız aygıt",
+        transport: value(of: kAudioDevicePropertyTransportType, on: id) ?? 0,
+        hasInput: inputChannelCount(of: id) > 0,
+        isDefault: id == defaultID)
+    }
+  }
+
+  /// Varsayılan giriş ya da aygıt listesi değişince dinleyici ana kuyrukta çağrılır.
+  /// Kaldırmak için aynı blok removeChangeListener'a verilmeli.
+  static func addChangeListener(_ listener: @escaping AudioObjectPropertyListenerBlock) {
+    for var address in changeAddresses {
+      let status = AudioObjectAddPropertyListenerBlock(
+        AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+      if status != noErr { Log.write("Uyarı: ses aygıtları izlenemiyor (hata \(status))") }
+    }
+  }
+
+  static func removeChangeListener(_ listener: @escaping AudioObjectPropertyListenerBlock) {
+    for var address in changeAddresses {
+      AudioObjectRemovePropertyListenerBlock(
+        AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+    }
+  }
+
+  /// Aygıtın örnekleme hızı değişince dinleyici ana kuyrukta çağrılır
+  static func addRateListener(
+    _ listener: @escaping AudioObjectPropertyListenerBlock, on device: AudioObjectID
+  ) {
+    var address = rateAddress
+    let status = AudioObjectAddPropertyListenerBlock(device, &address, .main, listener)
+    if status != noErr { Log.write("Uyarı: mikrofonun hızı izlenemiyor (hata \(status))") }
+  }
+
+  static func removeRateListener(
+    _ listener: @escaping AudioObjectPropertyListenerBlock, on device: AudioObjectID
+  ) {
+    var address = rateAddress
+    AudioObjectRemovePropertyListenerBlock(device, &address, .main, listener)
+  }
+
+  /// Aygıtın şu anki örnekleme hızı (Hz)
+  static func nominalSampleRate(of device: AudioObjectID) -> Double? {
+    var address = rateAddress
+    var rate: Float64 = 0
+    var size = UInt32(MemoryLayout<Float64>.size)
+    let status = AudioObjectGetPropertyData(device, &address, 0, nil, &size, &rate)
+    return status == noErr && rate > 0 ? rate : nil
+  }
+
+  /// Aygıtta herhangi bir süreç için ses akıyor mu
+  static func isRunningSomewhere(_ device: AudioObjectID) -> Bool {
+    (value(of: kAudioDevicePropertyDeviceIsRunningSomewhere, on: device) ?? 0) != 0
+  }
+
+  private static let rateAddress = AudioObjectPropertyAddress(
+    mSelector: kAudioDevicePropertyNominalSampleRate, mScope: kAudioObjectPropertyScopeGlobal,
+    mElement: kAudioObjectPropertyElementMain)
+
+  private static let changeAddresses = [
+    kAudioHardwarePropertyDefaultInputDevice, kAudioHardwarePropertyDevices,
+  ].map {
+    AudioObjectPropertyAddress(
+      mSelector: $0, mScope: kAudioObjectPropertyScopeGlobal,
+      mElement: kAudioObjectPropertyElementMain)
   }
 
   /// Bu süreç şu an mikrofondan ses alıyor mu (giriş akışı çalışıyor mu)
@@ -319,6 +780,42 @@ enum AudioInput {
     return device
   }
 
+  private static var deviceIDs: [AudioObjectID] {
+    var address = AudioObjectPropertyAddress(
+      mSelector: kAudioHardwarePropertyDevices, mScope: kAudioObjectPropertyScopeGlobal,
+      mElement: kAudioObjectPropertyElementMain)
+    let system = AudioObjectID(kAudioObjectSystemObject)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(system, &address, 0, nil, &size) == noErr, size > 0
+    else { return [] }
+    var ids = [AudioObjectID](
+      repeating: AudioObjectID(kAudioObjectUnknown),
+      count: Int(size) / MemoryLayout<AudioObjectID>.size)
+    guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &ids) == noErr else {
+      return []
+    }
+    return Array(ids.prefix(Int(size) / MemoryLayout<AudioObjectID>.size))
+  }
+
+  /// Giriş akışlarındaki kanal sayısı; çıkışı olan ama girişi olmayan aygıtta 0
+  private static func inputChannelCount(of device: AudioObjectID) -> Int {
+    var address = AudioObjectPropertyAddress(
+      mSelector: kAudioDevicePropertyStreamConfiguration, mScope: kAudioObjectPropertyScopeInput,
+      mElement: kAudioObjectPropertyElementMain)
+    var size: UInt32 = 0
+    guard AudioObjectGetPropertyDataSize(device, &address, 0, nil, &size) == noErr,
+      size >= UInt32(MemoryLayout<AudioBufferList>.size)
+    else { return 0 }
+    let raw = UnsafeMutableRawPointer.allocate(
+      byteCount: Int(size), alignment: MemoryLayout<AudioBufferList>.alignment)
+    defer { raw.deallocate() }
+    guard AudioObjectGetPropertyData(device, &address, 0, nil, &size, raw) == noErr else {
+      return 0
+    }
+    let buffers = UnsafeMutableAudioBufferListPointer(raw.assumingMemoryBound(to: AudioBufferList.self))
+    return buffers.reduce(0) { $0 + Int($1.mNumberChannels) }
+  }
+
   private static func value(of selector: AudioObjectPropertySelector, on object: AudioObjectID)
     -> UInt32?
   {
@@ -329,6 +826,19 @@ enum AudioInput {
     var size = UInt32(MemoryLayout<UInt32>.size)
     let status = AudioObjectGetPropertyData(object, &address, 0, nil, &size, &value)
     return status == noErr ? value : nil
+  }
+
+  private static func string(of selector: AudioObjectPropertySelector, on object: AudioObjectID)
+    -> String?
+  {
+    var address = AudioObjectPropertyAddress(
+      mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
+      mElement: kAudioObjectPropertyElementMain)
+    var value: Unmanaged<CFString>?
+    var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+    let status = AudioObjectGetPropertyData(object, &address, 0, nil, &size, &value)
+    guard status == noErr, let value else { return nil }
+    return value.takeRetainedValue() as String
   }
 }
 
