@@ -66,6 +66,7 @@ struct SetupView: View {
   let onDone: () -> Void
 
   @State private var trial = ""
+  @State private var showingModels = false
   /// Sistemin Erişilebilirlik penceresi bir kez açılır; sonraki tıklamalar yalnız ayarları açar
   @State private var askedAccessibility = false
 
@@ -108,6 +109,9 @@ struct SetupView: View {
     }
     .padding(24)
     .frame(width: 480)
+    .sheet(isPresented: $showingModels) {
+      ModelSettingsSheet(store: store, downloader: downloader)
+    }
   }
 
   // MARK: Adımlar
@@ -159,6 +163,7 @@ struct SetupView: View {
       .fixedSize(horizontal: false, vertical: true)
       ModelDownloadView(model: ModelCatalog.largeV3, downloader: downloader)
         .padding(.top, 2)
+      Button("Diğer modeller…") { showingModels = true }
     }
   }
 
@@ -179,12 +184,8 @@ struct SetupView: View {
   }
 
   private var currentModelName: String {
-    if let model = ModelCatalog.model(forPath: store.config.modelPath),
-      ModelCatalog.isInstalled(model, config: store.config)
-    {
-      return model.label
-    }
-    return (store.config.modelPath as NSString).lastPathComponent
+    let path = ModelCatalog.anyInstalledPath(for: store.config) ?? store.config.modelPath
+    return ModelCatalog.model(forPath: path)?.label ?? (path as NSString).lastPathComponent
   }
 }
 

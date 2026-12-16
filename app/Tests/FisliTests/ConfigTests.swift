@@ -248,6 +248,18 @@ final class ConfigTests: FisliTestCase {
       ["response_format=json", "temperature=0", "language=tr", "prompt=ipucu", "beam_size=5"])
   }
 
+  func testSavedRecognitionOptionsReachRequest() throws {
+    let decoder = JSONDecoder()
+    let config = try decoder.decode(Config.self, from: Data(#"{"language":"auto","beamSize":2}"#.utf8))
+    let fields = WhisperEngine.formFields(
+      language: config.language, prompt: config.prompt, beamSize: config.beamSize)
+    let values = Dictionary(uniqueKeysWithValues: fields)
+    XCTAssertEqual(values["language"], "auto")
+    XCTAssertEqual(values["beam_size"], "2")
+    let invalid = try decoder.decode(Config.self, from: Data(#"{"beamSize":0}"#.utf8))
+    XCTAssertEqual(invalid.beamSize, Config.defaults.beamSize)
+  }
+
   func testPaths() {
     var config = Config.defaults
     config.modelPath = "~/modeller/a.bin"

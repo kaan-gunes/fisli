@@ -31,6 +31,7 @@ struct SettingsView: View {
   @State private var loginMessage: String?
   @State private var loginNeedsApproval = LoginItem.needsApproval
   @State private var showingHotkeyRecorder = false
+  @State private var showingModels = false
 
   /// Kısayol seçicisinde "Özel kombinasyon…": seçilince ayar değişmez, kaydedici açılır
   private static let recordHotkeyTag = "kaydet"
@@ -46,15 +47,18 @@ struct SettingsView: View {
   var body: some View {
     Form {
       hotkeySection
+      modelSection
       vocabularySection
       replacementsSection
-      modelSection
       microphoneSection
       generalSection
       advancedSection
     }
     .formStyle(.grouped)
     .frame(width: 520, height: 740)
+    .sheet(isPresented: $showingModels) {
+      ModelSettingsSheet(store: store, downloader: downloader)
+    }
     .onChange(of: store.config.vocabulary) { _, terms in
       // Dışarıdan (config.json) değiştiyse göster; yazarken imleç yerinde kalsın
       if Self.lines(from: vocabularyText) != terms {
@@ -160,36 +164,16 @@ struct SettingsView: View {
   }
 
   private var modelSection: some View {
-    let model = ModelCatalog.largeV3
-    let installed = ModelCatalog.installedPath(of: model, config: store.config)
-    return Section {
-      LabeledContent(model.label) {
-        if installed != nil {
-          Label("Yüklü", systemImage: "checkmark.circle.fill")
-            .foregroundStyle(.green)
+    Section("Konuşma tanıma") {
+      LabeledContent("Etkin model") {
+        if ModelCatalog.isModelFile(at: store.config.expandedModelPath) {
+          Text(ModelCatalog.model(forPath: store.config.modelPath)?.variantLabel
+            ?? (store.config.modelPath as NSString).lastPathComponent)
         } else {
-          Text("Yüklü değil").foregroundStyle(.secondary)
+          Text("Model yüklü değil").foregroundStyle(.secondary)
         }
       }
-      if ModelCatalog.model(forPath: store.config.modelPath) == nil {
-        // config.json'da elle verilmiş başka bir model
-        HStack {
-          Text("Kullanılan: \((store.config.modelPath as NSString).lastPathComponent) (config.json)")
-            .foregroundStyle(.secondary)
-          Spacer()
-          if let installed {
-            Button("\(model.title) kullan") { use(installed) }
-          }
-        }
-      }
-      if installed == nil {
-        ModelDownloadView(model: model, downloader: downloader)
-      }
-    } header: {
-      Text("Model")
-    } footer: {
-      Text("Model ~/Library/Application Support/Fisli/models klasörüne iner. Başka bir ggml modeli kullanmak için config.json'daki modelPath'e onun yolunu yaz; bir sonraki dikte o modelle yapılır.")
-        .footnoteStyle()
+      Button("Modeller ve tanıma ayarları…") { showingModels = true }
     }
   }
 
@@ -247,7 +231,7 @@ struct SettingsView: View {
   private var advancedSection: some View {
     Section {
       HStack {
-        Text("İleri düzey ayarlar (dil, whisper-server yolu) dosyada.")
+        Text("Özel whisper-server yolu ayar dosyasında.")
           .foregroundStyle(.secondary)
         Spacer()
         Button("config.json'u aç") { NSWorkspace.shared.open(Config.fileURL) }
@@ -297,14 +281,6 @@ struct SettingsView: View {
         launchAtLogin = LoginItem.isEnabled
         loginNeedsApproval = LoginItem.needsApproval
       })
-  }
-
-  // MARK: Model
-
-  /// Elle verilmiş modelden yüklü large-v3'e döner. İndirme bitince de
-  /// ModelDownloader.onInstalled inen modeli seçer.
-  private func use(_ path: String) {
-    store.update { $0.modelPath = (path as NSString).abbreviatingWithTildeInPath }
   }
 
   private var unreadableReplacements: Int {

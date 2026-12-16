@@ -5,10 +5,13 @@ import Foundation
 struct Config: Codable, Equatable {
   /// whisper.cpp ggml modeli
   var modelPath: String
+  var localModelPaths: [String]
   /// Boş bırakılırsa uygulamanın içindeki whisper-server kullanılır
   var serverPath: String?
   /// "tr": dil tespitini atlar, testte en iyisi buydu
   var language: String
+  /// Whisper'ın her adımda tartacağı aday sayısı
+  var beamSize: Int
   /// Sık kullandığın adlar ve terimler; Whisper'a ipucu olarak verilir
   var vocabulary: [String]
   /// Düzeltmeler, satır satır: "Git Hub → GitHub" (-> da olur). Bkz. Replacements
@@ -31,8 +34,10 @@ struct Config: Codable, Equatable {
 
   static let defaults = Config(
     modelPath: ModelCatalog.defaultModelPath,
+    localModelPaths: [],
     serverPath: nil,
     language: "tr",
+    beamSize: 5,
     vocabulary: [
       "Slack", "Notion", "Figma", "Jira", "Linear", "GitHub", "Vercel", "AWS", "ChatGPT",
       "Cursor", "PagerDuty", "Zoom", "Google Meet", "Supabase",
@@ -45,6 +50,7 @@ struct Config: Codable, Equatable {
 
   /// Uyku süresi için ayarlar penceresinin izin verdiği aralık (dakika)
   static let idleMinutesRange = 1...120
+  static let beamSizeRange = 1...8
 
   /// TapWisper'ın karışık konuşma için Whisper'a verdiği örnek cümle
   static let codeSwitchSample = "Tamam, meeting sonrası report dosyasını Drive üzerinden atarım."
@@ -156,6 +162,7 @@ struct Config: Codable, Equatable {
   }
 
   var expandedModelPath: String { (modelPath as NSString).expandingTildeInPath }
+  var recognitionPrompt: String { ModelCatalog.usesGGUF(modelPath) ? "" : prompt }
 
   /// Sıra: ayarlardaki serverPath, uygulamanın içindeki whisper-server, yedek yol
   var resolvedServerPath: String {
@@ -191,7 +198,7 @@ struct Config: Codable, Equatable {
 extension Config {
   private enum CodingKeys: String, CodingKey {
     case modelPath, serverPath, language, vocabulary, replacements, idleMinutes, hotkey
-    case builtInMicWithBluetooth
+    case builtInMicWithBluetooth, beamSize, localModelPaths
   }
 
   /// Eksik alanlar varsayılanla dolar: elle yazılmış ya da eski sürümden kalan dosyalar da açılır
@@ -199,8 +206,11 @@ extension Config {
     let values = try decoder.container(keyedBy: CodingKeys.self)
     let fallback = Config.defaults
     modelPath = try values.decodeIfPresent(String.self, forKey: .modelPath) ?? fallback.modelPath
+    localModelPaths = try values.decodeIfPresent([String].self, forKey: .localModelPaths) ?? []
     serverPath = try values.decodeIfPresent(String.self, forKey: .serverPath)
     language = try values.decodeIfPresent(String.self, forKey: .language) ?? fallback.language
+    let savedBeamSize = try values.decodeIfPresent(Int.self, forKey: .beamSize) ?? fallback.beamSize
+    beamSize = Self.beamSizeRange.contains(savedBeamSize) ? savedBeamSize : fallback.beamSize
     vocabulary =
       try values.decodeIfPresent([String].self, forKey: .vocabulary) ?? fallback.vocabulary
     replacements =

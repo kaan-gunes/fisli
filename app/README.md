@@ -5,7 +5,7 @@ Nasıl çalıştığı, ayarlar ve config.json, modeller, geliştirme araçları
 ## Nasıl çalışıyor
 
 1. **Kısayol basılı:** Varsayılan kısayolda fn, ⌃ ve ⌥ birlikte basılı tutulur. Ekranın altında küçük bir gösterge belirir, mikrofon açılır. Model uyuyorsa bu sırada uyanır (large-v3 ile yaklaşık 0,7 sn). Mikrofon yalnız kısayol basılıyken açık; boştayken ses motoru kapalı mikrofonla hazır bekler, böylece kayıt daha çabuk başlar ve ilk hece kaybolmaz. Varsayılan giriş Bluetooth kulaklıksa Fisli kulaklığın mikrofonunu açmaz, Mac'in kendi mikrofonundan kaydeder (Mac'te mikrofon yoksa kablolu bir mikrofondan). Kulaklığın mikrofonu açılınca kulaklık görüşme moduna geçer, müzik boğuklaşır ve ilk heceler kaybolabilir. Kayıt yine de kulaklıktan yapılacaksa (ayar kapalıysa ya da başka mikrofon yoksa) ses motoru önceden hazırlanmaz.
-2. **Tuşlardan biri bırakıldı:** Ses whisper.cpp'ye (Metal, M serisi GPU) gider. Dil Türkçe; Whisper her adımda 5 adayı birlikte tartar (beam search). İpucu olarak sırayla kişisel sözlük, İngilizce terimleri Türkçe ekleriyle kullanan üç doğal cümle ("GitHub'a push'ladım" gibi) ve karışık konuşma örneği verilir. whisper.cpp ipucunun yalnız son 223 jetonunu tutar, fazlasını baştan, yani sözlükten keser. Bu yüzden sözlük uzadıkça ipucu kısalır: liste virgüllerle birlikte yaklaşık 160 harfi geçince üç doğal cümleden yalnız sonuncusu kalır, 300 harfi geçince o da çıkar. Terimler hep gider, ama liste yaklaşık 530 harfi (60-70 terim) geçerse whisper.cpp baştakileri keser.
+2. **Tuşlardan biri bırakıldı:** Ses seçilen modele göre whisper.cpp’ye (Metal) veya transcribe.cpp’ye (GGUF, CPU) gider. Varsayılan dikte dili Türkçe. Whisper varsayılan olarak her adımda 5 adayı birlikte tartar (beam search). İpucu olarak sırayla kişisel sözlük, İngilizce terimleri Türkçe ekleriyle kullanan üç doğal cümle ("GitHub'a push'ladım" gibi) ve karışık konuşma örneği verilir. whisper.cpp ipucunun yalnız son 223 jetonunu tutar, fazlasını baştan, yani sözlükten keser. Bu yüzden sözlük uzadıkça ipucu kısalır: liste virgüllerle birlikte yaklaşık 160 harfi geçince üç doğal cümleden yalnız sonuncusu kalır, 300 harfi geçince o da çıkar. Terimler hep gider, ama liste yaklaşık 530 harfi (60-70 terim) geçerse whisper.cpp baştakileri keser.
 3. **Yazma:** Önce Ayarlar'daki düzeltmeler uygulanır ("Git Hub" → "GitHub" gibi). Metin panoya konup Cmd+V gönderilir, sonra pano eski hâline döner. Cmd+V klavye düzenine göre gönderilir; Türkçe F ya da Dvorak'ta da doğru tuşa basılır.
 4. **Uyku:** 10 dakika (Ayarlar'dan değişir) kullanılmazsa model bellekten atılır. Uygulama uyurken yaklaşık 75 MB bellek, %0 işlemci kullanır.
 
@@ -17,7 +17,7 @@ Bir şey eksikse Fisli açılışta **Kurulum** penceresini gösterir. Sonradan 
 
 1. **Mikrofon:** "İzin ver" sistemin sorusunu açar. Daha önce reddettiysen düğme Sistem Ayarları'nı açar.
 2. **Erişilebilirlik:** Yazıyı imlecin olduğu yere koymak ve kısayolu dinlemek için. Düğme Sistem Ayarları → Gizlilik ve Güvenlik → Erişilebilirlik'i açar; Fisli'nin düğmesini aç. Fisli listede varsa ama çalışmıyorsa "−" ile kaldırıp yeniden ekle. İzin gelince kısayol kendiliğinden dinlenmeye başlar, uygulamayı yeniden açmak gerekmez.
-3. **Model:** Whisper large-v3 (1,1 GB) için İndir'e bas. Model zaten yüklüyse ya da config.json başka bir model dosyasını gösteriyorsa bu adım hazır görünür.
+3. **Model:** Önerilen Whisper large-v3 (1,1 GB) için **İndir**’e bas veya **Diğer modeller…** ekranından başka bir model seç. Model zaten yüklüyse ya da config.json başka bir model dosyasını gösteriyorsa bu adım hazır görünür.
 4. **Dene:** Bir metin kutusuna tıkla (pencerede de bir tane var), kısayola basılı tut, konuş, bırak. "Bitti" pencereyi kapatır.
 
 Giriş İzleme izni gerekmez: Erişilebilirlik kısayolu dinlemeye de yetiyor.
@@ -32,7 +32,7 @@ Menüden "Ayarlar…" (⌘,). Fisli zaten açıkken uygulamayı Finder'dan yenid
   - Harf, rakam ya da boşluk gibi tuşlar (⌥Space gibi) kombinasyona giremez. Fisli tuş olaylarını yalnız okur, yutamaz; basılı tutulan tuş öndeki uygulamaya yazılırdı.
 - **Sözlük:** Her satıra bir terim (sık kullandığın adlar, ürünler). Bir sonraki diktede Whisper'a ipucu olur. Liste uzadıkça altında bir not çıkar: önce örnek cümlelerden yalnız birinin kullanıldığını, sonra örnek cümlelerin kapandığını (turuncu), liste çok uzunsa Whisper'ın baştaki terimleri görmediğini (kırmızı) söyler ve yaklaşık kaç harf silmen gerektiğini yazar (bkz. Nasıl çalışıyor).
 - **Düzeltmeler:** Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için. Her satıra bir düzeltme: `Git Hub → GitHub`; ok yerine `->` da yazabilirsin. Büyük/küçük harf fark etmez; İ/i ve I/ı Türkçedeki gibi eşleşir, büyük I İngilizce kelimeler için i'ye de uyar. Yalnız kelimenin tamamı değişir: `Base → Supabase` kuralı "Firebase" ve "Basecamp" kelimelerine dokunmaz. Arkasındaki kesme ve ek de kalır: "Git Hub'a" → "GitHub'a". Kurallar çakışırsa uzun olan kazanır. Düzenli ifade yok, yazdığın metin aynen aranır. Okunamayan satırlar (okun bir yanı boşsa) yok sayılır ve altta kaç tane olduğu yazar.
-- **Model:** Whisper large-v3'ün yüklü olup olmadığı görünür; yüklü değilse orada indirebilirsin. config.json'daki `modelPath` başka bir ggml modelini gösteriyorsa o dosyanın adı yazar; large-v3 yüklüyse tek düğmeyle ona dönülür. Model değişince bellekten atılır, bir sonraki dikte yeni modelle yapılır.
+- **Konuşma tanıma:** **Modeller ve tanıma ayarları…** ekranında modellerin boyutunu ve Türkçe desteğini görebilir, bir modeli indirip **Kullan** ile seçebilirsin. İlk indirme otomatik etkinleşir. Sonraki indirmelerin ardından etkin modeli sen seçersin. Yeni model bir sonraki diktede kullanılır. Katalogda model ailesini açarak dosya sürümünü seçebilirsin. **Yüklü** sekmesinden modeller arasında geçiş yapılır. **Tanıma ayarları** sekmesinden dikte dili ve Whisper’ın arama genişliği değişir.
 - **Mikrofon:** "Bluetooth kulaklıkta Mac'in mikrofonunu kullan" açıksa (varsayılan) ve varsayılan giriş Bluetooth kulaklıksa kayıt Mac'in kendi mikrofonundan yapılır. Mac'te mikrofon yoksa kablolu bir mikrofon (USB, Thunderbolt, FireWire ya da PCI) seçilir. Sanal aygıtlar (NoMachine gibi), birleşik aygıtlar, AirPlay ve iPhone mikrofonu hiç seçilmez, sessizlik kaydedebilirler. Uygun mikrofon yoksa kulaklığınki kullanılır. Kapatırsan kayıt hep sistemin varsayılan girişinden yapılır. Değişiklik hemen geçerli olur.
 - **Uyku süresi:** 1 ile 120 dakika arası.
 - **Oturum açılınca başlat:** Fisli'yi macOS'in Giriş Öğeleri'ne ekler (Sistem Ayarları → Genel → Giriş Öğeleri'nde görünür). Yalnız `Fisli.app`'ten açıldığında çalışır; `swift build` çıktısında kapalı görünür. Bu ayar config.json'da tutulmaz, doğrusu sistemde.
@@ -43,10 +43,12 @@ Ayarlar penceresindeki "config.json'u aç" düğmesiyle açılır. Elle yaptığ
 
 | Alan | Varsayılan | Ne işe yarar |
 | --- | --- | --- |
-| `modelPath` | `~/Library/Application Support/Fisli/models/ggml-large-v3-q5_0.bin` | whisper.cpp modeli. Başka bir yerdeki modeli de gösterebilir |
+| `modelPath` | `~/Library/Application Support/Fisli/models/ggml-large-v3-q5_0.bin` | Etkin `.bin` ya da `.gguf` modelinin yolu |
+| `localModelPaths` | boş | Daha önce kullanılan yerel model dosyalarının yolları |
 | `vocabulary` | Slack, Notion, Figma… | Sık kullandığın adlar; Whisper'a ipucu olur |
 | `replacements` | boş | Düzeltmeler, her biri bir satır: `"Git Hub → GitHub"` |
-| `language` | `tr` | Dil tespitini atlar |
+| `language` | `tr` | Türkçe dikte. Otomatik algılama için `auto` |
+| `beamSize` | `5` | Whisper’ın her adımda denediği aday sayısı (1–8) |
 | `hotkey` | `fn+ctrl+option` | `+` ile birleşen tuş adları: `fn`, `ctrl`, `option`, `shift`, `command`. `right-` öneki yalnız sağdaki tuşu sayar (`right-command`). Sıra ve büyük/küçük harf fark etmez. Eski sürümlerin yazdığı `ctrl+option`, `right-command`, `right-option` ve `fn` aynen okunur. Geçersiz bir değerde varsayılan kullanılır |
 | `idleMinutes` | `10` | Model kaç dakika boşta kalınca uyusun |
 | `builtInMicWithBluetooth` | `true` | Varsayılan giriş Bluetooth kulaklıksa Mac'in kendi mikrofonundan (yoksa kablolu bir mikrofondan) kaydeder. `false`: kayıt hep sistemin varsayılan girişinden |
@@ -56,22 +58,22 @@ Eksik alanlar varsayılanla dolar; eski sürümün dosyası olduğu gibi açıl�
 
 ## Model
 
-| Ad | Dosya | Boyut |
-| --- | --- | --- |
-| Whisper large-v3 (q5_0) | `ggml-large-v3-q5_0.bin` | 1,1 GB |
+Katalogda Türkçe destekleyen 25 dosya sürümü var. Whisper seçenekleri Tiny, Base, Small, Medium, Large-v1, Large-v2, Large-v3 ve Large-v3 Turbo modellerini kapsar. Qwen3-ASR 0.6B ve 1.7B, GGUF biçiminde iki sıkıştırma düzeyiyle sunulur.
 
-- Hugging Face'teki `ggerganov/whisper.cpp` deposundan iner ve `~/Library/Application Support/Fisli/models/` klasörüne konur. İnternet yalnız bu indirme için gerekir.
-- İnen dosyanın boyutu ve SHA-256'sı kontrol edilir; tutmazsa silinir. Tutarsa tek hamlede yerine taşınır ve hemen kullanılmaya başlar.
-- Vazgeçersen ya da bağlantı koparsa bir sonraki denemede kaldığı yerden sürer (uygulamayı kapatıp açsan da). Kaldığı yer kullanılamazsa baştan iner.
+- İndirmeler Hugging Face’ten gelir, boyut ve SHA-256 doğrulamasından sonra `~/Library/Application Support/Fisli/models/` klasörüne kaydedilir. Sunucu destekliyorsa yarım kalmış indirmeler devam eder.
+- **Yerel model ekle…** düğmesi uyumlu Whisper `.bin` veya transcribe.cpp konuşma tanıma `.gguf` dosyasını seçer. Fisli dosyayı bulunduğu yerden açar. Yerel GGUF dosyalarının desteklediği diller modele göre değişir.
+- Whisper’ın sözlük ipucu ve arama genişliği GGML Whisper modellerine uygulanır. Düzeltme kuralları iki motorda da çalışır.
 - Modeller Time Machine yedeğine alınmaz; gerekirse yeniden indirilir.
 - Model "yüklü" sayılır: `modelPath` var olan bir dosyayı gösteriyorsa, dosya modeller klasöründeyse ya da şu an kullanılan modelin yanındaysa. Böylece elle indirilmiş model yeniden indirilmez.
-- `modelPath` başka bir ggml modelini de gösterebilir (elle indirilmiş, ör. eski sürümün ikinci modeli); dosya durdukça o kullanılır. Dosya silinirse uygulama yüklü large-v3'e geçer, o da yoksa Kurulum indirmeyi önerir.
+- `modelPath` başka bir GGML veya GGUF modelini de gösterebilir (örneğin elle indirilmiş bir dosya). Dosya silinirse Fisli listedeki ilk yüklü modeli seçer. Hiç model yoksa kurulum ekranı açılır.
 
 ## Geliştirme
 
 Derleme, imza ve `whisper-server`'ın hazırlanması depo kökündeki [README](../README.md) içinde (Kaynaktan derleme).
 
 `whisper-server` whisper.cpp v1.9.5'ten arm64 için derleniyor: Metal açık ve Metal kodu dosyanın içine gömülü, kütüphaneler statik bağlı, yanında başka dosya istemiyor. Derleme seçenekleri `../scripts/build-whisper-server.sh` içinde. `build-app.sh` dosyayı depo kökündeki `bin/` klasöründen alıp uygulamanın içine koyar; başka bir yol için `WHISPER_SERVER` ortam değişkeni kullanılır. Uygulama çalışırken sunucuyu şu sırayla arar: config.json'daki `serverPath`, uygulamanın içindeki `Contents/Resources/whisper-server`, depo kökündeki `bin/whisper-server`. Bu son yol derleme anında kaynak dosyanın yerinden çıkarılır ve yalnız düz `swift build` çıktısında var; `build-app.sh` `-DFISLI_APP_BUNDLE` ile derler, derleyen makinenin yolu Fisli.app'e girmez.
+
+SwiftPM, transcribe.cpp’nin sabitlenmiş CTranscribe çerçevesini ilk derlemede indirir. `build-app.sh` çerçeveyi `Contents/Frameworks` altında paketler.
 
 Testler: `swift test` (metin süzgeci, düzeltmeler, WAV, config.json uyumluluğu, Whisper ipucu ve istek alanları, model kataloğu, kısayol kararları, klavye düzeni, mikrofon seçimi). Uygulama simgesi `scripts/make-icon.swift` ile üretilir (`swift scripts/make-icon.swift` → `Resources/AppIcon.icns`). Sitedeki logoyla aynı beş çubuğu taşır, yalnız zemini farklı: sitede (`landing/assets/icon.svg`) daire, Dock ikonunda macOS kuralı gereği yuvarlatılmış kare.
 

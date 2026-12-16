@@ -66,14 +66,15 @@ enum DevCommands {
 
   @MainActor
   private static func transcribe(path: String) async -> Int32 {
-    let engine = WhisperEngine(store: .shared)
+    let engine = SpeechEngine(store: .shared)
     defer { engine.sleep() }
     do {
       let samples = try WAV.readSamples(from: URL(fileURLWithPath: path))
       let started = Date()
       let text = try await engine.transcribe(samples: samples)
+      let config = ConfigStore.shared.config
       let cleaned = Replacements.apply(
-        ConfigStore.shared.config.replacementRules, to: TextFilter.clean(text, prompt: engine.prompt))
+        config.replacementRules, to: TextFilter.clean(text, prompt: config.recognitionPrompt))
       print(String(format: "%.2f sn: ", Date().timeIntervalSince(started)) + cleaned)
       return 0
     } catch {

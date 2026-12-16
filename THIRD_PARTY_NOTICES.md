@@ -81,4 +81,12 @@ These come with the whisper.cpp source tree at v1.9.5. The two MIT-licensed ones
 
 ## Whisper model
 
-The model file is not part of this repository or of Fisli.app. On first use the app downloads `ggml-large-v3-q5_0.bin` from Hugging Face (https://huggingface.co/ggerganov/whisper.cpp). The file holds OpenAI's Whisper large-v3 weights (MIT, Copyright (c) 2022 OpenAI, https://github.com/openai/whisper), converted to the ggml format by the whisper.cpp project.
+Multilingual Whisper model weights (MIT, Copyright (c) 2022 OpenAI, https://github.com/openai/whisper) are available from https://huggingface.co/ggerganov/whisper.cpp in GGML format.
+
+## transcribe.cpp
+
+Fisli bundles the pinned transcribe.cpp 0.2.3 CTranscribe framework (https://github.com/handy-computer/transcribe.cpp/releases/tag/v0.2.3). It includes ggml and miniz. Their copyright notices and license texts are included with the framework in the application's Resources directory.
+
+## Qwen3-ASR models
+
+The optional Qwen3-ASR 0.6B and 1.7B model weights are from Qwen and licensed under Apache-2.0 (https://huggingface.co/Qwen/Qwen3-ASR-0.6B and https://huggingface.co/Qwen/Qwen3-ASR-1.7B). Fisli downloads pinned GGUF conversions from the handy-computer Hugging Face organization.

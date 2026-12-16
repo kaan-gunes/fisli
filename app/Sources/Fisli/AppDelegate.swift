@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   private let store = ConfigStore.shared
   private let downloader = ModelDownloader.shared
-  private lazy var engine = WhisperEngine(store: store)
+  private lazy var engine = SpeechEngine(store: store)
   private lazy var recorder = Recorder(avoidsBluetoothMic: store.config.builtInMicWithBluetooth)
   private let overlay = Overlay()
   private let paster = Paster()
@@ -31,9 +31,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     hotkeyMonitor.onRelease = { [weak self] in self?.endRecording() }
     hotkeyMonitor.onCancel = { [weak self] in self?.cancelRecording() }
 
-    // İnen model hemen kullanılmaya başlar
+    // İlk model kurulumda otomatik seçilir. Etkin model varsa seçim kullanıcıya kalır.
     downloader.onInstalled = { [weak self] _, url in
-      self?.store.update { $0.modelPath = (url.path as NSString).abbreviatingWithTildeInPath }
+      guard let self else { return }
+      store.reloadIfChangedOnDisk()
+      if !ModelCatalog.isModelFile(at: store.config.expandedModelPath) {
+        store.useModel(at: url.path)
+      }
     }
     store.changes
       .sink { [weak self] change in self?.configChanged(change) }
@@ -85,7 +89,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if old.expandedModelPath != new.expandedModelPath || old.resolvedServerPath != new.resolvedServerPath {
       // Bir sonraki dikte yeni dosyayı yükler
       Log.write("Model değişti: \(new.modelPath)")
-      engine.sleep()
+      if state != .transcribing { engine.sleep() }
     }
     if old.idleMinutes != new.idleMinutes {
       engine.idleTimeChanged()
@@ -145,7 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     case .idle, .failed:
       break
     }
-    if !FileManager.default.fileExists(atPath: store.config.expandedModelPath) {
+    if !ModelCatalog.isModelFile(at: store.config.expandedModelPath) {
       return "Model yok: Kurulum'dan indir"
     }
     return "Hazır: \(hotkeyMonitor.hotkey.label) basılı tut ve konuş"
@@ -199,7 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard state == .idle else { return }
     // Eksik bir şey varsa kayda hiç başlama, kurulumda neyin eksik olduğu görünsün
     store.repairModelPathIfNeeded()
-    if !FileManager.default.fileExists(atPath: store.config.expandedModelPath) {
+    if !ModelCatalog.isModelFile(at: store.config.expandedModelPath) {
       overlay.flash("Önce bir model indir")
       setupWindow.show()
       return
@@ -244,12 +248,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     overlay.show(.thinking)
     let started = Date()
     Task { @MainActor in
-      defer { self.state = .idle }
+      let config = store.config
+      defer {
+        self.state = .idle
+        if config.expandedModelPath != store.config.expandedModelPath
+          || config.resolvedServerPath != store.config.resolvedServerPath
+        {
+          engine.sleep()
+        }
+      }
       do {
         let raw = try await engine.transcribe(samples: samples)
         // Önce Whisper'ın uydurmaları süzülür, sonra kullanıcının düzeltmeleri uygulanır
         let text = Replacements.apply(
-          store.config.replacementRules, to: TextFilter.clean(raw, prompt: engine.prompt))
+          store.config.replacementRules, to: TextFilter.clean(raw, prompt: config.recognitionPrompt))
         Log.write(
           String(
             format: "%.1f sn ses → %.2f sn, %d karakter", seconds,

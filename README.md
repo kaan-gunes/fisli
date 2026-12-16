@@ -1,15 +1,15 @@
 # Fisli
 
-> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold fn+Control+Option (or a combination you pick in Settings), speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp; after the one-time model download nothing leaves the machine. Free and open source (MIT); needs an Apple Silicon Mac with macOS 14 or later.
+> **English:** Fisli is an offline dictation app for macOS, tuned for speech that mixes Turkish and English, such as "GitHub'a push'ladım". It lives in the menu bar: hold fn+Control+Option (or a combination you pick in Settings), speak, release, and the text is pasted at the cursor. Recognition runs on the Mac with whisper.cpp or transcribe.cpp; after the one-time model download nothing leaves the machine. Free and open source (MIT); needs an Apple Silicon Mac with macOS 14 or later.
 
-Fisli, Türkçe konuşup araya İngilizce terim katanlar için internetsiz çalışan, ücretsiz ve açık kaynak (MIT) bir macOS dikte uygulaması. Türkçe kelimeleri Türkçe, İngilizce terimleri İngilizce yazar, hiçbir şeyi çevirmez. Konuşma tanıma Mac'in içinde Whisper large-v3 ile yapılır, ses bilgisayardan çıkmaz. Uygulama menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
+Fisli, Türkçe konuşup araya İngilizce terim katanlar için internetsiz çalışan, ücretsiz ve açık kaynak (MIT) bir macOS dikte uygulaması. Türkçe kelimeleri Türkçe, İngilizce terimleri İngilizce yazar, hiçbir şeyi çevirmez. Konuşma tanıma Mac'in içinde, varsayılan olarak Whisper large-v3 ile yapılır, ses bilgisayardan çıkmaz. Uygulama menü çubuğunda durur. fn, Control ve Option tuşlarını (fn ⌃ ⌥) birlikte basılı tutup konuşursun, bırakınca söylediğin imlecin olduğu yere yazılır. Kısayolu Ayarlar'dan değiştirebilirsin.
 
 Tanıtım sayfası: https://kaan-gunes.github.io/fisli/
 
 ## Ne yapıyor
 
-- Konuşma tanıma Mac'in içinde, [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ile M serisi GPU'da (Metal) çalışır. Hesap, abonelik ya da API anahtarı yok.
-- Dil Türkçeye sabit. Whisper'a ipucu olarak kişisel sözlük ve İngilizce terimleri Türkçe ekleriyle kullanan örnek cümleler verilir. Böylece "push'ladım", "Slack'ten" gibi kelimelerde terim İngilizce yazılır, ek Türkçe kalır.
+- Konuşma tanıma Mac’in içinde çalışır. Whisper modelleri [whisper.cpp](https://github.com/ggml-org/whisper.cpp), Qwen3-ASR ve uyumlu GGUF modelleri [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) ile açılır. Hesap, abonelik ya da API anahtarı yok.
+- Varsayılan dikte dili Türkçe. Ayarlar’dan otomatik dil algılama da seçilebilir. Whisper'a ipucu olarak kişisel sözlük ve İngilizce terimleri Türkçe ekleriyle kullanan örnek cümleler verilir. Böylece "push'ladım", "Slack'ten" gibi kelimelerde terim İngilizce yazılır, ek Türkçe kalır.
 - Metin panoya konup Cmd+V ile yapıştırılır, sonra pano eski hâline döner. Türkçe F ve Dvorak gibi klavye düzenlerinde de doğru tuş gönderilir.
 - Whisper'ın hep aynı biçimde yanlış yazdığı kelimeler için düzeltme kuralı eklenebilir: `Git Hub → GitHub`.
 - Bir süre kullanılmayınca model bellekten atılır. Fisli boşta yaklaşık 75 MB bellek kullanır, işlemciyi kullanmaz.
@@ -23,7 +23,7 @@ Erken bir sürüm (0.1.1). Uygulama Apple Developer ID ile imzalanmadı ve notar
 
 - Apple Silicon (M serisi) bir Mac. Intel Mac'lerde çalışmaz.
 - macOS 14 (Sonoma) ya da sonrası.
-- Model için 1,1 GB disk alanı. İnternet yalnız ilk indirmede gerekir.
+- Model için seçtiğin sürüme göre disk alanı. Önerilen Large-v3 1,1 GB. İnternet model indirilirken gerekir.
 
 ## Kurulum
 
@@ -77,7 +77,7 @@ Ayarlar menüden açılır (⌘,):
 - **Kısayol:** fn ⌃ ⌥ (varsayılan), ⌃⌥, sağ ⌘, sağ ⌥, fn ya da "Özel kombinasyon…" ile kaydettiğin kendi kombinasyonun. Kombinasyon fn, ⌃, ⌥, ⇧ ve ⌘ tuşlarından oluşur; harf ya da boşluk gibi tuşlar giremez.
 - **Sözlük:** Sık kullanılan adlar ve terimler, her satıra bir tane. Whisper'a ipucu olarak gider.
 - **Düzeltmeler:** `yanlış → doğru` biçiminde kurallar. Yalnız kelimenin tamamı değişir, arkasındaki Türkçe ek korunur.
-- **Model:** Whisper large-v3 (q5_0, 1,1 GB). Yüklü değilse buradan indirilir. Başka bir ggml modeli config.json'daki `modelPath` ile verilebilir.
+- **Konuşma tanıma:** **Modeller ve tanıma ayarları…** ekranından Türkçe destekleyen 25 Whisper ve Qwen3-ASR sürümü arasından seçim yapabilirsin. **Yerel model ekle…** ile uyumlu bir `.bin` veya `.gguf` dosyasını da açabilirsin.
 - **Mikrofon:** Bluetooth kulaklık bağlıyken kayıt Mac'in kendi mikrofonundan yapılır, böylece kulaklık görüşme moduna geçmez ve müzik bozulmaz (varsayılan açık).
 - **Uyku süresi:** Model kaç dakika kullanılmayınca bellekten atılsın (varsayılan 10).
 - **Oturum açılınca başlat.**
@@ -99,7 +99,7 @@ Sık kullandığın adları sözlüğe eklersen o adlar daha sık doğru yazıl�
 
 ## Gizlilik
 
-- Model indikten sonra Fisli ağa çıkmaz. Ağ yalnız modeli Hugging Face'ten indirmek için kullanılır. Ses, `127.0.0.1` üzerinden aynı Mac'te çalışan `whisper-server`'a gider.
+- Model indikten sonra Fisli ağa çıkmaz. Ağ yalnız modeli Hugging Face'ten indirmek için kullanılır. Whisper sesi `127.0.0.1` üzerinden aynı Mac’te çalışan `whisper-server`’a gönderir. GGUF modelleri uygulama içinde çalışır.
 - Ses bellekte tutulur, Fisli onu diske yazmaz.
 - Günlük (`~/Library/Logs/Fisli.log`) yalnız süreleri ve hataları tutar, söylenen metin yazılmaz.
 - Metin yapıştırılmak için kısa süre panoya konur, yarım saniye sonra panonun eski içeriği geri gelir. Pano geçmişi tutan bir uygulama varsa metin orada da görünebilir. Pano önceden boşsa metin panoda kalır.

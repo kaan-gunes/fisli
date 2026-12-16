@@ -42,7 +42,38 @@ final class ModelCatalogTests: FisliTestCase {
     XCTAssertEqual(ModelCatalog.model(forPath: "~/x/ggml-large-v3-q5_0.bin"), ModelCatalog.largeV3)
     // Katalogda olmayan her dosya elle verilmiş sayılır
     XCTAssertNil(ModelCatalog.model(forPath: "/a/" + removedModelFile))
-    XCTAssertNil(ModelCatalog.model(forPath: "/a/ggml-small.bin"))
+    XCTAssertEqual(ModelCatalog.model(forPath: "/a/ggml-small.bin")?.variant, "F16")
+  }
+
+  func testCatalogVariantsAndImportedFiles() throws {
+    let files = ModelCatalog.all.map(\.fileName)
+    XCTAssertEqual(Set(files).count, files.count)
+    XCTAssertEqual(ModelCatalog.all.filter { ModelCatalog.usesGGUF($0.fileName) }.count, 4)
+    let root = try makeTemporaryDirectory()
+    let gguf = root.appendingPathComponent("custom.GGUF")
+    try Data("GGUF".utf8).write(to: gguf)
+    XCTAssertTrue(ModelCatalog.canImport(gguf))
+    let invalid = root.appendingPathComponent("invalid.bin")
+    try touch(invalid)
+    XCTAssertFalse(ModelCatalog.canImport(invalid))
+    var config = Config.defaults
+    config.modelPath = root.appendingPathComponent("missing.bin").path
+    config.localModelPaths = [gguf.path, gguf.path]
+    XCTAssertEqual(ModelCatalog.localModels(for: config), [gguf.path])
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: root), gguf.path)
+  }
+
+  func testAlternativeModelsAreRecognizedAndUsedAsFallback() throws {
+    let (models, _) = try makeFolders()
+    let config = Config.defaults
+    let turbo = models.appendingPathComponent(ModelCatalog.turbo.fileName)
+    let small = models.appendingPathComponent(ModelCatalog.small.fileName)
+    try touch(small)
+    XCTAssertEqual(ModelCatalog.model(forPath: small.path), ModelCatalog.small)
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), small.path)
+    try touch(turbo)
+    XCTAssertEqual(ModelCatalog.model(forPath: turbo.path), ModelCatalog.turbo)
+    XCTAssertEqual(ModelCatalog.anyInstalledPath(for: config, modelsDirectory: models), turbo.path)
   }
 
   func testByteFormat() {
