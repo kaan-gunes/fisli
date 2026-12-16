@@ -54,6 +54,14 @@ final class ConfigStore: ObservableObject {
       set: { value in self.update { $0[keyPath: keyPath] = value } })
   }
 
+  func useModel(at path: String) {
+    guard ModelCatalog.isModelFile(at: path) else { return }
+    update { config in
+      config.localModelPaths = ModelCatalog.localModels(for: config)
+      config.modelPath = (path as NSString).abbreviatingWithTildeInPath
+    }
+  }
+
   /// config.json elle düzenlendiyse yeni hâlini okur ve uygular
   func reloadIfChangedOnDisk() {
     let date = Self.modificationDate()
@@ -74,11 +82,11 @@ final class ConfigStore: ObservableObject {
 
   /// Kayıtlı model yerinde yoksa ama modeller klasöründe bir model varsa onu seçer
   func repairModelPathIfNeeded() {
-    guard !FileManager.default.fileExists(atPath: config.expandedModelPath),
+    guard !ModelCatalog.isModelFile(at: config.expandedModelPath),
       let found = ModelCatalog.anyInstalledPath(for: config)
     else { return }
     Log.write("Model yolu bulunamadı, yüklü modele geçildi: \(found)")
-    update { $0.modelPath = (found as NSString).abbreviatingWithTildeInPath }
+    useModel(at: found)
   }
 
   // MARK: Dosya

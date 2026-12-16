@@ -16,7 +16,14 @@ fi
 
 # FISLI_APP_BUNDLE: depodaki bin/whisper-server yedeği derlenmez, uygulamaya derleyen makinenin
 # yolu girmez (bkz. Config.fallbackServerPath). Düz `swift build` çıktısı yedeği kullanmaya devam eder.
-swift build -c release -Xswiftc -DFISLI_APP_BUNDLE
+swift build -c release -Xswiftc -DFISLI_APP_BUNDLE \
+  -Xlinker -rpath -Xlinker '@executable_path/../Frameworks'
+BUILD_PRODUCTS="$(swift build -c release --show-bin-path)"
+TRANSCRIBE_ARTIFACT="$(find .build/artifacts -type d -name TranscribeCpp.xcframework -print -quit)"
+if [[ ! -d "$BUILD_PRODUCTS/CTranscribe.framework" || -z "$TRANSCRIBE_ARTIFACT" ]]; then
+  echo "CTranscribe derleme çıktısında bulunamadı." >&2
+  exit 1
+fi
 
 # Çalışan Fisli'yi kapat: paket altından silinirse macOS izinleri tanımaz
 WAS_RUNNING=0
@@ -33,8 +40,11 @@ if pgrep -x Fisli >/dev/null; then
 fi
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Fisli "$APP/Contents/MacOS/Fisli"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+cp "$BUILD_PRODUCTS/Fisli" "$APP/Contents/MacOS/Fisli"
+ditto "$BUILD_PRODUCTS/CTranscribe.framework" "$APP/Contents/Frameworks/CTranscribe.framework"
+mkdir -p "$APP/Contents/Resources/TranscribeLicenses"
+cp "$TRANSCRIBE_ARTIFACT"/LICENSE* "$APP/Contents/Resources/TranscribeLicenses/"
 # Hata ayıklama kayıtları derleyen makinedeki kaynak ve .o yollarını taşır; uygulamaya girmesin.
 # Bağlayıcının imzası önce kaldırılır (yoksa strip uyarı verir), imza aşağıda yeniden atılır.
 codesign --remove-signature "$APP/Contents/MacOS/Fisli"
@@ -55,6 +65,7 @@ else
   echo "Uyarı: \"$SIGN_ID\" bulunamadı, ad-hoc imzalanıyor"
 fi
 codesign --force --sign "$SIGN" "$APP/Contents/Resources/whisper-server"
+codesign --force --sign "$SIGN" "$APP/Contents/Frameworks/CTranscribe.framework"
 codesign --force --sign "$SIGN" --identifier app.fisli.dictation "$APP"
 codesign --verify --deep "$APP"
 echo "Hazır: $APP"

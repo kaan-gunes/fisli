@@ -35,9 +35,6 @@ final class WhisperEngine {
     Self.killOrphan()
   }
 
-  /// Whisper'a verilen ipucu: sözlük, doğal cümleler ve örnek cümle
-  var prompt: String { config.prompt }
-
   /// Kayıt başlarken çağrılır; model yüklenirken kullanıcı konuşmaya devam eder.
   /// Uyku sayacı burada da kurulur: kayıt iptal edilir ya da çok kısa kalırsa
   /// transcribe hiç çağrılmaz ve model yoksa sonsuza dek bellekte kalırdı.
@@ -47,6 +44,7 @@ final class WhisperEngine {
   }
 
   func transcribe(samples: [Float]) async throws -> String {
+    let config = store.config
     idleTimer?.invalidate()
     try await ensureRunning().value
     defer { scheduleSleep() }
@@ -63,7 +61,9 @@ final class WhisperEngine {
         .data(using: .utf8)!)
     body.append(WAV.encode(samples))
     body.append("\r\n".data(using: .utf8)!)
-    for (name, value) in Self.formFields(language: config.language, prompt: prompt) {
+    for (name, value) in Self.formFields(
+      language: config.language, prompt: config.prompt, beamSize: config.beamSize)
+    {
       field(name, value)
     }
     body.append("--\(boundary)--\r\n".data(using: .utf8)!)
@@ -87,13 +87,15 @@ final class WhisperEngine {
 
   /// Ses dosyasının yanında giden alanlar, tr-en-bench'teki `app` ayarıyla aynı sırada.
   /// beam_size istek başına geçerli; whisper-server bir sonraki istekte varsayılana döner.
-  nonisolated static func formFields(language: String, prompt: String) -> [(String, String)] {
+  nonisolated static func formFields(
+    language: String, prompt: String, beamSize: Int = Config.defaults.beamSize
+  ) -> [(String, String)] {
     [
       ("response_format", "json"),
       ("temperature", "0"),
       ("language", language),
       ("prompt", prompt),
-      ("beam_size", "5"),
+      ("beam_size", String(beamSize)),
     ]
   }
 

@@ -5,6 +5,7 @@ import SwiftUI
 struct ModelDownloadView: View {
   let model: ModelInfo
   @ObservedObject var downloader: ModelDownloader
+  var showsSize = true
 
   var body: some View {
     switch downloader.phase(for: model) {
@@ -32,6 +33,7 @@ struct ModelDownloadView: View {
           .foregroundStyle(.red)
           .fixedSize(horizontal: false, vertical: true)
         Button("Tekrar dene") { downloader.start(model) }
+          .disabled(downloader.isBusy)
       }
     }
   }
@@ -41,12 +43,12 @@ struct ModelDownloadView: View {
     return HStack(spacing: 10) {
       Button(partial ? "İndirmeye devam et" : "İndir") { downloader.start(model) }
         .disabled(downloader.isBusy)
-      Text(
-        partial
-          ? "Kaldığı yerden sürer."
-          : "\(ByteFormat.gigabytes(model.size)), bir kez indirilir."
-      )
-      .foregroundStyle(.secondary)
+      if partial {
+        Text("Kaldığı yerden sürer.").foregroundStyle(.secondary)
+      } else if showsSize {
+        Text("\(ByteFormat.gigabytes(model.size)), bir kez indirilir.")
+          .foregroundStyle(.secondary)
+      }
     }
   }
 }
